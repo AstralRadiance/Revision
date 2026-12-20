@@ -1,4 +1,4 @@
-/* U5 Mocks Revision — personalised app. All content from data.js (guide + personal timetable). */
+/* U5 Mocks Revision app. All content from data.js (revision guide). */
 (function () {
   "use strict";
   var DATA = window.REVISION_DATA;
@@ -12,7 +12,7 @@
   function subjectById(id) { return DATA.subjects.find(function (s) { return s.id === id; }); }
   function allExams() {
     var out = [];
-    DATA.subjects.forEach(function (s) { s.exams.forEach(function (e) { out.push(Object.assign({}, e, { subjectId: s.id, subjectName: s.name, code: s.code, color: s.color, tint: s.tint })); }); });
+    DATA.subjects.forEach(function (s) { s.exams.forEach(function (e) { out.push(Object.assign({}, e, { subjectId: s.id, subjectName: s.name, color: s.color, tint: s.tint })); }); });
     out.sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
     return out;
   }
@@ -52,10 +52,7 @@
   /* ---------- Home: hero ---------- */
   function renderHero() {
     var exams = allExams();
-    var st = DATA.student;
-    $("studentLine").textContent = st.name + " · " + st.group + " · Tutor " + st.tutor;
-    $("studyLeave").innerHTML = "Study leave: <strong>" + esc(DATA.examSeries.studyLeave) + "</strong>. " +
-      "<span>Passport code " + esc(st.classCode) + " as printed on your timetable.</span>";
+    $("studyLeave").innerHTML = "Study leave: <strong>" + esc(DATA.examSeries.studyLeave) + "</strong>.";
     $("heroStats").innerHTML =
       stat(DATA.subjects.length, "subjects<br>" + DATA.excludedFromGuide.length + " guide subjects omitted") +
       stat(exams.length, "exam papers<br>6–18 Jan 2027") +
@@ -77,9 +74,9 @@
     var s = subjectById(next.subjectId);
     var isPast = examDateTime(next) <= now;
     $("nextExamBox").innerHTML =
-      "<h2>" + esc(next.subjectName) + ' <span class="pill" style="--tint:' + esc(s.tint) + '">' + esc(next.code) + "</span></h2>" +
+      "<h2>" + esc(next.subjectName) + "</h2>" +
       "<p class=\"next-meta\">" + esc(next.paper) + "<br><strong>" + esc(next.dateLabel) + " · " + esc(next.time) + "</strong> · " + esc(next.durationLabel) +
-      "<br>" + esc(next.room) + " · Seat " + esc(next.seat) + "</p>" +
+      "<br>" + esc(next.room) + "</p>" +
       '<p><a href="#/subject/' + esc(s.id) + '">Open ' + esc(s.name) + " revision →</a></p>";
     var target = examDateTime(next);
     function tick() {
@@ -125,9 +122,8 @@
           '<div class="exam-time"><strong>' + esc(e.time) + '</strong><span>' + fmtDuration(e.durationMins) + '</span></div>' +
           '<div class="exam-main"><strong>' + esc(e.subjectName) + '</strong><span class="paper">' + esc(e.paper) + ' · ' + esc(e.durationLabel) + '</span></div>' +
           '<div class="exam-badges">' +
-          '<span class="badge"><span class="dot" style="--sc:' + esc(e.color) + '"></span>' + esc(e.code) + '</span>' +
-          '<span class="badge">' + esc(e.room) + '</span>' +
-          '<span class="badge seat">Seat ' + esc(e.seat) + '</span></div></a>';
+          '<span class="badge"><span class="dot" style="--sc:' + esc(e.color) + '"></span>' + esc(e.subjectName) + '</span>' +
+          '<span class="badge">' + esc(e.room) + '</span></div></a>';
       }).join("");
       return '<div class="day-block"><div class="day-head"><h3>' + esc(label) + '</h3>' + chip + "</div>" + rows + "</div>";
     }).join("") || '<p class="empty-note">No exams for this filter.</p>';
@@ -137,7 +133,7 @@
   function renderSubjects(query) {
     var q = (query || "").toLowerCase();
     var list = DATA.subjects.filter(function (s) {
-      return !q || (s.name + " " + s.code + " " + s.short).toLowerCase().indexOf(q) !== -1;
+      return !q || (s.name + " " + s.short).toLowerCase().indexOf(q) !== -1;
     });
     $("subjectGrid").innerHTML = list.map(function (s) {
       var p = subjectProgress(s);
@@ -147,7 +143,7 @@
       return '<a class="subject-card" href="#/subject/' + esc(s.id) + '" style="--sc:' + esc(s.color) + '">' +
         '<div class="avatar" aria-hidden="true">' + esc(s.initials) + "</div>" +
         "<h3>" + esc(s.name) + "</h3>" +
-        '<p class="nextline">' + esc(s.code) + " · " + s.exams.length + (s.exams.length === 1 ? " paper" : " papers") + "<br>Next: " + esc(nextExam.dateLabel) + " · " + esc(nextExam.time) + "</p>" +
+        '<p class="nextline">' + s.exams.length + (s.exams.length === 1 ? " paper" : " papers") + "<br>Next: " + esc(nextExam.dateLabel) + " · " + esc(nextExam.time) + "</p>" +
         '<div class="meta-row"><span>' + p.done + "/" + p.total + " topics · " + pct + '%</span>' +
         '<span class="rag-summary"><span class="r">R ' + p.rag.R + '</span><span class="a">A ' + p.rag.A + '</span><span class="g">G ' + p.rag.G + "</span></span></div>" +
         '<div class="bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + pct + '%"></span></div>' +
@@ -219,7 +215,7 @@
   function renderGeneral() {
     var g = DATA.general, ed = g.examDay;
     var cards = [
-      { t: "Signing in & out (Haywood Centre)", items: ed.signIn },
+      { t: "Signing in & out", items: ed.signIn },
       { t: "Venues & session times", items: ed.venues },
       { t: "Bring — clear pencil case", items: ed.bring },
       { t: "Not allowed", items: ed.notAllowed, cls: "warn" },
@@ -251,20 +247,20 @@
 
     $("subjectHero").style.setProperty("--sc", s.color);
     $("subjectHero").innerHTML =
-      '<p class="eyebrow">' + esc(s.code) + " · " + esc(s.board) + "</p>" +
+      '<p class="eyebrow">' + esc(s.board) + "</p>" +
       "<h1>" + esc(s.name) + "</h1>" +
       (s.tierNote ? '<p class="board">' + esc(s.tierNote) + "</p>" : "") +
       '<div class="hero-exam-chips">' + s.exams.map(function (e) {
         return '<span class="badge">' + esc(e.dateLabel) + " · " + esc(e.time) + " · " + esc(e.durationLabel) + "</span>" +
-          '<span class="badge">' + esc(e.room) + '</span><span class="badge seat">Seat ' + esc(e.seat) + "</span>";
+          '<span class="badge">' + esc(e.room) + "</span>";
       }).join("") + '<span class="badge">' + p.done + "/" + p.total + " topics · " + pct + "%</span></div>";
 
-    var examsHtml = '<div class="panel"><h2>Your exams</h2><p class="panel-note">' + esc(s.board) + "</p>" +
+    var examsHtml = '<div class="panel"><h2>Exams</h2><p class="panel-note">' + esc(s.board) + "</p>" +
       (s.paperNotes.length ? "<ul>" + s.paperNotes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>" : "") +
       '<div class="mini-exam">' + s.exams.map(function (e) {
         var d = daysUntilExam(e);
         var when = examDateTime(e) < new Date() ? "done" : d === 0 ? "today" : d === 1 ? "tomorrow" : "in " + d + " days";
-        return "<div><strong>" + esc(e.paper) + "</strong><span>" + esc(e.dateLabel) + " · " + esc(e.time) + " · " + esc(when) + "</span><span>" + esc(e.durationLabel) + "</span><span>" + esc(e.room) + " · Seat " + esc(e.seat) + "</span></div>";
+        return "<div><strong>" + esc(e.paper) + "</strong><span>" + esc(e.dateLabel) + " · " + esc(e.time) + " · " + esc(when) + "</span><span>" + esc(e.durationLabel) + "</span><span>" + esc(e.room) + "</span></div>";
       }).join("") + "</div></div>";
 
     var idx = 0;
@@ -284,7 +280,7 @@
         return '<div class="topic-group"><h3>' + esc(g.heading) + "</h3>" + rows + "</div>";
       }).join("") + "</div>";
 
-    var resourcesHtml = '<div class="panel"><h2>Revision resources</h2><p class="panel-note">From the guide’s “Revision Resource Links” for this subject. School SharePoint/Teams items need your school login.</p><ul class="resource-links">' +
+    var resourcesHtml = '<div class="panel"><h2>Revision resources</h2><p class="panel-note">From the guide’s “Revision Resource Links” for this subject. Shared-drive / Teams items need your usual login.</p><ul class="resource-links">' +
       s.resources.map(function (r) {
         return r.url ? '<li><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.label) + "</a></li>"
                      : "<li><span>" + esc(r.label) + "</span></li>";
@@ -322,7 +318,7 @@
         refreshProgressBits(s);
       });
     });
-    document.title = s.name + " — U5 Mocks Revision (Carson Tse)";
+    document.title = s.name + " — U5 Mocks Revision";
   }
   function refreshProgressBits(subject) {
     renderOverall(); renderSubjects($("subjectSearch") ? $("subjectSearch").value : "");
@@ -337,7 +333,7 @@
   /* ---------- Routing ---------- */
   function showHome(anchor) {
     $("homeView").hidden = false; $("subjectView").hidden = true;
-    document.title = "U5 Mocks Revision — Carson Tse | Jan 2027";
+    document.title = "U5 Mocks Revision | Jan 2027";
     if (anchor) {
       var el = document.getElementById(anchor);
       if (el) el.scrollIntoView({ behavior: "smooth" });

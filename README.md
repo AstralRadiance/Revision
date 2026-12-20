@@ -1,9 +1,8 @@
-# U5 Mocks Revision 2027 — Carson Tse (personalised)
+# U5 Mocks Revision 2027
 
-A static website organising the school's **U5 Mocks Revision Guide 2027**
-(City of London Freemen's School) into revision pages containing **only the
-subjects on Carson Tse's personal exam timetable**
-(`Student Exam Timetables_202611121511.pdf`, printed 12-Nov-26).
+A static website organising the **U5 Mocks Revision Guide 2027** into
+revision pages for 11 subjects (18 January papers), with topics,
+resources, tips and exam-day guidance.
 
 ## Run it
 
@@ -23,11 +22,9 @@ Files:
 | `app.js` | Rendering, hash routing (`#/subject/<id>`), countdown, RAG/tick progress, next-block planner |
 | `styles.css` | Styling (print styles included) |
 
-## Filtering logic (the point of the exercise)
+## Subjects included
 
-The guide covers **22 subjects**. Carson's personal timetable lists
-**18 papers across 11 subjects** — those are the only subject pages on this
-site, in order of first exam:
+In order of first exam, January 2027:
 
 1. Chemistry — Paper 1 (6 Jan), Paper 2 (13 Jan)
 2. English Language — Paper 1 Non-fiction texts (7 Jan)
@@ -37,42 +34,36 @@ site, in order of first exam:
 6. Mathematics — Paper 1 (8 Jan), Paper 2 (12 Jan)
 7. Biology — Paper 1 (11 Jan), Paper 2 (18 Jan)
 8. Computer Science — Paper 1 (11 Jan), Paper 2 (15 Jan)
-9. Music — Appraising / Listening & Appraising (13 Jan, Recital Hall)
+9. Music — Listening and Appraising (13 Jan, Recital Hall)
 10. English Literature — *An Inspector Calls* (14 Jan)
 11. Further Maths — Paper 1 (18 Jan)
 
-Omitted (in the guide but with no January exam for Carson; names only, shown
-in a collapsible "What was left out" note on the home page):
-Art, Design Technology, Drama, Food Preparation and Nutrition, French,
-Geography, History, Latin, Philosophy Ethics and Religion, Spanish,
-Sports Studies.
+Dates, times and venues follow the mock exam timetable in the guide
+(p.3). Other subjects covered by the guide are not included here; their
+names are listed in a collapsible "What was left out" note on the home
+page for audit.
 
-General guide content that applies to every candidate is kept and
-personalised: exam information / before-and-during rules (guide pp. 4–5),
-planning revision & strategies (pp. 6–8), top tips (p. 8), contacts (p. 2),
-and the generic mock timetable **replaced by the personal one**.
+General guide content is kept: exam information / before-and-during
+rules (guide pp. 4–5), planning revision & strategies (pp. 6–8), top
+tips (p. 8), and contacts (p. 2).
 
-## Personal timetable details honoured
+Notes preserved from the guide:
 
-- Dates/times/durations/rooms/seats are from the personal timetable, e.g.
-  Chemistry seat 111, German Listening seat 13 in the Recital Hall,
-  Computer Science Paper 2 in HA105 seat 9.
-- **Clash resolution noted:** the guide's generic grid puts Further Maths in
-  the Mon 18 Jan 12:00 session; Carson's personal timetable puts it at
-  **08:45** (seat 28, Sports Hall) with German Listening at 12:00. The site
-  uses 08:45 and flags the difference.
 - German durations (Writing 80m, Reading 60m, Listening 60m) match the
-  **Higher** papers in the guide, which is how they're presented.
-- Truncated room names on the PDF ("Jan Mocks Sports Hal…", "RH") are
-  expanded to Sports Hall / Recital Hall, corroborated by the guide.
+  **Higher** papers.
+- On Mon 18 Jan, Further Maths (12:00) and German Listening (12:00,
+  Recital Hall) run in the same lunchtime session, followed by Biology
+  Paper 2 at 14:00.
+- Biology's guide page has no "common mistakes" list — the site says
+  so rather than inventing one.
+- English Literature has a single topic (*An Inspector Calls*) in the guide.
 
 ## Content fidelity
 
 Topic lists, exam boards/papers, resources (with the guide's hyperlinks),
-revision tips and "common mistakes" are distilled from each subject's guide
-pages — no new syllabus content has been invented. The GCSE Physics Online
-login printed in the guide is **not** reproduced; the site points to the
-guide/teacher instead.
+revision tips and "common mistakes" are distilled from each subject's
+guide pages — no new syllabus content has been invented. Guide page
+numbers are cited in section headings for back-referencing.
 
 ## Interactive features
 
@@ -85,10 +76,3 @@ guide/teacher instead.
   building a 20-minute-block plan.
 - Progress/plan persist in `localStorage` only — nothing is uploaded; no
   account or backend needed.
-
-## Data quirks handled
-
-- Biology's guide page has no "common mistakes" list — the site says so
-  rather than inventing one.
-- English Literature has a single topic (*An Inspector Calls*) in the guide.
-- Guide page numbers are cited in section headings for back-referencing.

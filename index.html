@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>U5 Mocks Revision — Carson Tse | Jan 2027</title>
-<meta name="description" content="Personal U5 mock exam revision site for Carson Tse: only the 11 subjects (18 papers) on the personal January 2027 timetable, with topics, resources, tips and exam-day guidance from the school revision guide.">
+<title>U5 Mocks Revision | Jan 2027</title>
+<meta name="description" content="U5 mock exam revision site: 11 subjects (18 papers), January 2027, with topics, resources, tips and exam-day guidance from the revision guide.">
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316273a'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' fill='%23f2c14e' text-anchor='middle'%3EU5%3C/text%3E%3C/svg%3E">
 </head>
@@ -16,11 +16,11 @@
       <span class="brand-mark" aria-hidden="true">U5</span>
       <span>
         <strong>Upper 5 Mocks</strong>
-        <small>Revision Guide 2027 · personalised</small>
+        <small>Revision Guide 2027</small>
       </span>
     </a>
     <nav class="topnav" aria-label="Main">
-      <a href="#timetable">My timetable</a>
+      <a href="#timetable">Timetable</a>
       <a href="#subjects">Subjects</a>
       <a href="#planner">Plan revision</a>
       <a href="#exam-day">Exam day</a>
@@ -36,14 +36,13 @@
     <section class="hero">
       <div class="wrap hero-in">
         <div class="hero-copy">
-          <p class="eyebrow">City of London Freemen's School · Upper Senior School</p>
+          <p class="eyebrow">Upper 5 · Mock exams · January 2027</p>
           <h1>Your mocks, organised.<br><span>Only your subjects.</span></h1>
-          <p class="lede" id="studentLine">Carson Tse · U5W2</p>
-          <p class="hero-note">This site takes the school's <em>U5 Mocks Revision Guide 2027</em> and keeps <strong>only the subjects on your personal exam timetable</strong> (12&nbsp;Nov&nbsp;2026). Exam dates, times, rooms and seats below are from that personal timetable — where it differs from the guide's generic grid, yours wins (noted where it happens).</p>
+          <p class="hero-note">This site organises the <em>U5 Mocks Revision Guide 2027</em> into <strong>11 subjects (18 papers)</strong> for the January 2027 mock exams. Dates, times and venues below follow the mock exam timetable in the guide (p.3).</p>
           <div class="hero-stats" id="heroStats" aria-label="Summary counts"></div>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#timetable">See my 18 exams</a>
-            <a class="btn btn-light" href="#subjects">Go to my 11 subjects</a>
+            <a class="btn btn-primary" href="#timetable">See the 18 exams</a>
+            <a class="btn btn-light" href="#subjects">Browse the 11 subjects</a>
           </div>
           <p class="study-leave" id="studyLeave"></p>
         </div>
@@ -69,23 +68,23 @@
     <section class="wrap section" id="timetable" tabindex="-1">
       <div class="section-head">
         <div>
-          <p class="eyebrow">Personal timetable · 12-Nov-26</p>
-          <h2>My exam timetable</h2>
-          <p>18 papers, 6–18 January 2027. Room/seat are from your personal timetable (“RH” = Recital Hall; “Sports Hal…” = Jan Mocks Sports Hall).</p>
+          <p class="eyebrow">January 2027</p>
+          <h2>Exam timetable</h2>
+          <p>18 papers, 6–18 January 2027. Venues as in the guide timetable: Sports Hall unless stated otherwise (Recital Hall / computer rooms).</p>
         </div>
         <label class="filter-label">Filter by subject
           <select id="ttFilter"><option value="">All subjects</option></select>
         </label>
       </div>
       <div id="timetableList"></div>
-      <p class="fineprint">Generic guide timetable (p.3) vs yours: on Mon 18 Jan the guide puts Further Maths at 12:00, but your personal timetable puts it at <strong>08:45</strong> (seat 28, Sports Hall) with German Listening at 12:00 in the Recital Hall. Always trust the personal timetable — and check it again on the day.</p>
+      <p class="fineprint">Note — Mon 18 Jan lunchtime session (12:00): Further Maths Paper 1 (Sports Hall) and German Listening (Recital Hall) run at the same time, followed by Biology Paper 2 at 14:00. Always check the issued exam timetable on the day.</p>
     </section>
 
     <section class="wrap section" id="subjects" tabindex="-1">
       <div class="section-head">
         <div>
           <p class="eyebrow">From the revision guide, filtered</p>
-          <h2>My subjects — 11, in exam order</h2>
+          <h2>Subjects — 11, in exam order</h2>
           <p>Board, papers, topic checklists, resources, tips and common mistakes for each subject on your timetable. Tick topics and set Red / Amber / Green — saved on this device only.</p>
         </div>
         <label class="filter-label">Search
@@ -95,9 +94,9 @@
       <div id="subjectGrid" class="subject-grid"></div>
       <details class="not-included">
         <summary>What was left out — and why</summary>
-        <p>The guide covers 21 subjects. Only these 11 appear on Carson's personal timetable, so only these 11 have pages here. The other guide subjects have <strong>no exam for Carson in January</strong> and are omitted (names only, for audit):</p>
+        <p>The guide covers 22 subjects. This site includes 11 subjects (18 January papers). The other guide subjects are not included here (names only, for audit):</p>
         <ul id="excludedList"></ul>
-        <p>General guide content that applies to everyone (exam-day rules, planning, strategies, contacts) is kept and personalised below.</p>
+        <p>General guide content that applies to everyone (exam-day rules, planning, strategies, contacts) is kept below.</p>
       </details>
     </section>
 
@@ -105,7 +104,7 @@
       <div class="section-head">
         <div>
           <p class="eyebrow">Guide pp. 6–8, made usable</p>
-          <h2>Plan my next 20 minutes</h2>
+          <h2>Plan the next 20 minutes</h2>
           <p>The guide's method: 20-minute blocks + 5–10 minute breaks, Red topics first, 80% of time on your “Danger Zone”. This suggests a block from your earliest unfinished exam — you can override the subject.</p>
         </div>
       </div>
@@ -174,9 +173,9 @@
 
 <footer>
   <div class="wrap foot-in">
-    <p><strong>U5 Mocks Revision 2027 — Carson Tse (personalised)</strong></p>
-    <p>Built from <em>U5 Mocks Revision Guide 2027</em> (City of London Freemen's School) filtered by <em>Student Exam Timetables_202611121511.pdf</em>. Topics, tips and mistakes are the guide's, organised — not new content. Progress (ticks &amp; RAG flags) is stored only in this browser (localStorage); nothing is uploaded.</p>
-    <p class="fineprint">Check your printed personal timetable for room/seat changes, and ask your subject teacher if anything here disagrees with class guidance.</p>
+    <p><strong>U5 Mocks Revision 2027</strong></p>
+    <p>Built from the <em>U5 Mocks Revision Guide 2027</em>. Topics, tips and mistakes are the guide's, organised — not new content. Progress (ticks &amp; RAG flags) is stored only in this browser (localStorage); nothing is uploaded.</p>
+    <p class="fineprint">Check the issued exam timetable for any venue changes, and ask your subject teacher if anything here disagrees with class guidance.</p>
   </div>
 </footer>
 

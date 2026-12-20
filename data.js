@@ -1,36 +1,24 @@
-/* U5 Mock Exams 2027 — personal revision data
-   Sources:
-   - "U5 Mocks Revision Guide 2027.pdf" (City of London Freemen's School, 47 pp.)
-   - "Student Exam Timetables_202611121511.pdf" — Carson Tse, U5W2 (18 papers)
-   Only subjects appearing on the personal timetable are included.
-   Topic / tip / mistake wording is distilled from the guide's subject pages. */
+/* U5 Mock Exams 2027 — revision data
+   Source: "U5 Mocks Revision Guide 2027" (guide timetable p.3 and subject pages).
+   Topic / tip / mistake wording is distilled from the guide. */
 window.REVISION_DATA = {
-  student: {
-    name: "Carson Tse",
-    classCode: "640050247510T",
-    group: "U5W2",
-    tutor: "EJR",
-    dobNote: "TSE:Siu Shu — 16-Jul-2011 (as printed on timetable)",
-  },
   examSeries: {
     studyLeave: "Wednesday 6 January – Monday 18 January 2027 (inclusive)",
     firstExam: "2027-01-06T08:45:00",
-    sourceGuidePages: "Revision Guide p.3 (generic timetable) + personal timetable 12-Nov-26",
   },
-  /* Order = order of first exam on the personal timetable */
+  /* Order = order of first exam in January */
   subjects: [
     {
       id: "chemistry",
       name: "Chemistry",
       short: "Chem",
-      code: "U5 Che",
       initials: "Ch",
       color: "#0e7c66",
       tint: "#e3f2ee",
       board: "Pearson Edexcel International GCSE (IGCSE) Chemistry (4CH1)",
       exams: [
-        { paper: "Paper 1", date: "2027-01-06", dateLabel: "Wed 6 Jan 2027", weekday: "Wednesday", time: "08:45", durationMins: 120, durationLabel: "2 hours", room: "Jan Mocks Sports Hall", seat: "111" },
-        { paper: "Paper 2", date: "2027-01-13", dateLabel: "Wed 13 Jan 2027", weekday: "Wednesday", time: "08:45", durationMins: 75, durationLabel: "1 hour 15 minutes", room: "Jan Mocks Sports Hall", seat: "111" },
+        { paper: "Paper 1", date: "2027-01-06", dateLabel: "Wed 6 Jan 2027", weekday: "Wednesday", time: "08:45", durationMins: 120, durationLabel: "2 hours", room: "Sports Hall" },
+        { paper: "Paper 2", date: "2027-01-13", dateLabel: "Wed 13 Jan 2027", weekday: "Wednesday", time: "08:45", durationMins: 75, durationLabel: "1 hour 15 minutes", room: "Sports Hall" },
       ],
       paperNotes: [
         "Paper 1 — 2 hours.",
@@ -108,13 +96,12 @@ window.REVISION_DATA = {
       id: "english-language",
       name: "English Language",
       short: "Eng Lang",
-      code: "U5 Eng",
       initials: "EL",
       color: "#3355aa",
       tint: "#e6ebf7",
       board: "Pearson Edexcel International GCSE (IGCSE) English Language A",
       exams: [
-        { paper: "Paper 1 — Non-fiction texts (Section A: Reading)", date: "2027-01-07", dateLabel: "Thu 7 Jan 2027", weekday: "Thursday", time: "08:45", durationMins: 90, durationLabel: "1 hour 30 minutes", room: "Jan Mocks Sports Hall", seat: "112" },
+        { paper: "Paper 1 — Non-fiction texts (Section A: Reading)", date: "2027-01-07", dateLabel: "Thu 7 Jan 2027", weekday: "Thursday", time: "08:45", durationMins: 90, durationLabel: "1 hour 30 minutes", room: "Sports Hall" },
       ],
       paperNotes: [
         "Paper 1: Non-fiction Texts and Transactional Writing — Section A (Reading) only in the mock — 1 hour 30 minutes.",
@@ -159,22 +146,21 @@ window.REVISION_DATA = {
       id: "german",
       name: "German",
       short: "Ger",
-      code: "U5 Ger",
       initials: "De",
       color: "#8a5a00",
       tint: "#f8eeda",
       board: "Pearson Edexcel GCSE German (2024 specification)",
-      tierNote: "Your personal durations (Writing 80m, Reading 60m, Listening 60m) match the Higher papers listed in the guide.",
+      tierNote: "Durations listed here (Writing 80m, Reading 60m, Listening 60m) match the Higher papers in the guide.",
       exams: [
-        { paper: "Writing", date: "2027-01-07", dateLabel: "Thu 7 Jan 2027", weekday: "Thursday", time: "11:30", durationMins: 80, durationLabel: "1 hour 20 minutes", room: "Jan Mocks Sports Hall", seat: "41" },
-        { paper: "Reading", date: "2027-01-12", dateLabel: "Tue 12 Jan 2027", weekday: "Tuesday", time: "12:00", durationMins: 60, durationLabel: "1 hour", room: "Jan Mocks Sports Hall", seat: "87" },
-        { paper: "Listening", date: "2027-01-18", dateLabel: "Mon 18 Jan 2027", weekday: "Monday", time: "12:00", durationMins: 60, durationLabel: "1 hour (incl. 5 mins reading time, Higher)", room: "Jan Mocks RH (Recital Hall)", seat: "13" },
+        { paper: "Writing", date: "2027-01-07", dateLabel: "Thu 7 Jan 2027", weekday: "Thursday", time: "11:30", durationMins: 80, durationLabel: "1 hour 20 minutes", room: "Sports Hall" },
+        { paper: "Reading", date: "2027-01-12", dateLabel: "Tue 12 Jan 2027", weekday: "Tuesday", time: "12:00", durationMins: 60, durationLabel: "1 hour", room: "Sports Hall" },
+        { paper: "Listening", date: "2027-01-18", dateLabel: "Mon 18 Jan 2027", weekday: "Monday", time: "12:00", durationMins: 60, durationLabel: "1 hour (incl. 5 mins reading time, Higher)", room: "Recital Hall" },
       ],
       paperNotes: [
         "Higher Paper 2: Listening and understanding in German (25%) — 60 minutes incl. 5 minutes reading time. Section A: Listening [40 marks]; Section B: Dictation [10 marks]. Questions in English, responses in English. Total 50 marks.",
         "Higher Paper 3: Reading and understanding in German (25%) — 60 minutes. Section A: Reading and understanding [40 marks]; Section B: Translation into English [10 marks]. Questions in English, responses in English. Total 50 marks.",
         "Higher Paper 4: Writing in German (25%) — 1 hour 20 minutes. Q1: one of two open-response questions, informal context [18 marks]; Q2: one of two open-response questions, formal context [22 marks]; Q3: Translation into German [10 marks]. Total 50 marks.",
-        "In the mocks, Speaking is assessed separately (see Mock Timetable for oral exam dates). It is not on this personal January timetable.",
+        "In the mocks, Speaking is assessed separately (see Mock Timetable for oral exam dates) and is not listed as a January written paper here.",
       ],
       topicGroups: [
         { heading: "Topics to revise — Modules 1 to 8 (Pearson Edexcel textbook)", items: [
@@ -189,8 +175,8 @@ window.REVISION_DATA = {
         ]},
       ],
       resources: [
-        { label: "German Dept. Padlet — Freemen's U5 German Revision", url: "https://padlet.com/aliciapalomolopez1/u5-german-revision-2026-s025idxj6oswck5142za" },
-        { label: "Languages On-line Subscriptions Padlet (websites we subscribe to)", url: "https://padlet.com/aliciapalomolopez/freemen-s-languages-on-line-subscriptions-x59dz68nw01dijk2" },
+        { label: "German Dept. Padlet — U5 German Revision" },
+        { label: "Languages On-line Subscriptions Padlet (websites we subscribe to)" },
         { label: "Grammar notes at the end of each chapter" },
         { label: "Pearson Edexcel GCSE German textbook (Higher or Foundation), pp. 212–240 specialist revision chapters" },
         { label: "Pearson Edexcel revision workbook and guide; vocab, grammar and translation workbook" },
@@ -240,13 +226,12 @@ window.REVISION_DATA = {
       id: "business",
       name: "Business Studies",
       short: "Bus",
-      code: "U5 Bus",
       initials: "Bu",
       color: "#6b4fa1",
       tint: "#efeaf8",
       board: "Pearson Edexcel GCSE Business",
       exams: [
-        { paper: "Paper 1 (mix of Theme 1 and Theme 2)", date: "2027-01-07", dateLabel: "Thu 7 Jan 2027", weekday: "Thursday", time: "14:00", durationMins: 105, durationLabel: "1 hour 45 minutes", room: "Jan Mocks Sports Hall", seat: "70" },
+        { paper: "Paper 1 (mix of Theme 1 and Theme 2)", date: "2027-01-07", dateLabel: "Thu 7 Jan 2027", weekday: "Thursday", time: "14:00", durationMins: 105, durationLabel: "1 hour 45 minutes", room: "Sports Hall" },
       ],
       paperNotes: [
         "Paper 1 (a mix of Theme 1 and Theme 2) — 1 hour 45 minutes. The mock is one paper set out as a full paper with 3 sections and 1, 2, 3, 6, 9 and 12-mark questions (the actual GCSE has 2 papers).",
@@ -300,14 +285,13 @@ window.REVISION_DATA = {
       id: "physics",
       name: "Physics",
       short: "Phy",
-      code: "U5 Phy",
       initials: "Ph",
       color: "#1466a0",
       tint: "#e5f0f8",
       board: "Pearson Edexcel International GCSE (IGCSE) Physics (4PH1)",
       exams: [
-        { paper: "Paper 1", date: "2027-01-08", dateLabel: "Fri 8 Jan 2027", weekday: "Friday", time: "08:45", durationMins: 120, durationLabel: "2 hours, 110 marks", room: "Jan Mocks Sports Hall", seat: "113" },
-        { paper: "Paper 2", date: "2027-01-15", dateLabel: "Fri 15 Jan 2027", weekday: "Friday", time: "14:00", durationMins: 75, durationLabel: "1 hour 15 minutes, 70 marks", room: "Jan Mocks Sports Hall", seat: "113" },
+        { paper: "Paper 1", date: "2027-01-08", dateLabel: "Fri 8 Jan 2027", weekday: "Friday", time: "08:45", durationMins: 120, durationLabel: "2 hours, 110 marks", room: "Sports Hall" },
+        { paper: "Paper 2", date: "2027-01-15", dateLabel: "Fri 15 Jan 2027", weekday: "Friday", time: "14:00", durationMins: 75, durationLabel: "1 hour 15 minutes, 70 marks", room: "Sports Hall" },
       ],
       paperNotes: [
         "Paper 1 — 2 hours, 110 marks — all topics except those points written in bold in the specification (the same paper Double Award pupils sit).",
@@ -364,14 +348,13 @@ window.REVISION_DATA = {
       id: "mathematics",
       name: "Mathematics",
       short: "Mat",
-      code: "U5 Mat",
       initials: "Ma",
       color: "#b33a3a",
       tint: "#faecec",
       board: "Pearson Edexcel International GCSE (IGCSE) Mathematics A",
       exams: [
-        { paper: "Paper 1 (calculator)", date: "2027-01-08", dateLabel: "Fri 8 Jan 2027", weekday: "Friday", time: "14:00", durationMins: 90, durationLabel: "1 hour 30 minutes", room: "Jan Mocks Sports Hall", seat: "113" },
-        { paper: "Paper 2 (calculator)", date: "2027-01-12", dateLabel: "Tue 12 Jan 2027", weekday: "Tuesday", time: "14:00", durationMins: 90, durationLabel: "1 hour 30 minutes", room: "Jan Mocks Sports Hall", seat: "112" },
+        { paper: "Paper 1 (calculator)", date: "2027-01-08", dateLabel: "Fri 8 Jan 2027", weekday: "Friday", time: "14:00", durationMins: 90, durationLabel: "1 hour 30 minutes", room: "Sports Hall" },
+        { paper: "Paper 2 (calculator)", date: "2027-01-12", dateLabel: "Tue 12 Jan 2027", weekday: "Tuesday", time: "14:00", durationMins: 90, durationLabel: "1 hour 30 minutes", room: "Sports Hall" },
       ],
       paperNotes: [
         "Paper 1 — 1 hour 30 minutes (calculator).",
@@ -444,14 +427,13 @@ window.REVISION_DATA = {
       id: "biology",
       name: "Biology",
       short: "Bio",
-      code: "U5 Bio",
       initials: "Bi",
       color: "#2e7d32",
       tint: "#e7f2e7",
       board: "Pearson Edexcel International GCSE (IGCSE) Biology",
       exams: [
-        { paper: "Paper 1", date: "2027-01-11", dateLabel: "Mon 11 Jan 2027", weekday: "Monday", time: "08:45", durationMins: 120, durationLabel: "2 hours", room: "Jan Mocks Sports Hall", seat: "113" },
-        { paper: "Paper 2", date: "2027-01-18", dateLabel: "Mon 18 Jan 2027", weekday: "Monday", time: "14:00", durationMins: 75, durationLabel: "1 hour 15 minutes", room: "Jan Mocks Sports Hall", seat: "113" },
+        { paper: "Paper 1", date: "2027-01-11", dateLabel: "Mon 11 Jan 2027", weekday: "Monday", time: "08:45", durationMins: 120, durationLabel: "2 hours", room: "Sports Hall" },
+        { paper: "Paper 2", date: "2027-01-18", dateLabel: "Mon 18 Jan 2027", weekday: "Monday", time: "14:00", durationMins: 75, durationLabel: "1 hour 15 minutes", room: "Sports Hall" },
       ],
       paperNotes: [
         "Paper 1 takes questions from core content not in bold on the specification.",
@@ -496,14 +478,13 @@ window.REVISION_DATA = {
       id: "computer-science",
       name: "Computer Science",
       short: "CompSci",
-      code: "U5 Com",
       initials: "CS",
       color: "#5b3a8e",
       tint: "#efeaf8",
       board: "Pearson Edexcel GCSE Computer Science",
       exams: [
-        { paper: "Paper 1: Principles of Computer Science", date: "2027-01-11", dateLabel: "Mon 11 Jan 2027", weekday: "Monday", time: "11:45", durationMins: 90, durationLabel: "1 hour 30 minutes, 75 marks (50%)", room: "Jan Mocks Sports Hall", seat: "48" },
-        { paper: "Paper 2: Application of Computational Thinking (on-screen programming)", date: "2027-01-15", dateLabel: "Fri 15 Jan 2027", weekday: "Friday", time: "08:45", durationMins: 120, durationLabel: "2 hours, 75 marks (50%)", room: "Jan Mocks HA105", seat: "9" },
+        { paper: "Paper 1: Principles of Computer Science", date: "2027-01-11", dateLabel: "Mon 11 Jan 2027", weekday: "Monday", time: "11:45", durationMins: 90, durationLabel: "1 hour 30 minutes, 75 marks (50%)", room: "Sports Hall" },
+        { paper: "Paper 2: Application of Computational Thinking (on-screen programming)", date: "2027-01-15", dateLabel: "Fri 15 Jan 2027", weekday: "Friday", time: "08:45", durationMins: 120, durationLabel: "2 hours, 75 marks (50%)", room: "Computer rooms" },
       ],
       paperNotes: [
         "Paper 1: Principles of Computer Science — 1 hour 30 minutes, 75 marks (50% of the qualification).",
@@ -546,13 +527,12 @@ window.REVISION_DATA = {
       id: "music",
       name: "Music",
       short: "Mus",
-      code: "U5 Mus",
       initials: "Mu",
       color: "#a34a7d",
       tint: "#f7ebf2",
       board: "Pearson Edexcel GCSE Music",
       exams: [
-        { paper: "Listening and Appraising (written paper) — 'Appraising' on personal timetable", date: "2027-01-13", dateLabel: "Wed 13 Jan 2027", weekday: "Wednesday", time: "14:00", durationMins: 105, durationLabel: "1 hour 45 minutes", room: "Jan Mocks RH (Recital Hall)", seat: "9" },
+        { paper: "Listening and Appraising (written paper)", date: "2027-01-13", dateLabel: "Wed 13 Jan 2027", weekday: "Wednesday", time: "14:00", durationMins: 105, durationLabel: "1 hour 45 minutes", room: "Recital Hall" },
       ],
       paperNotes: [
         "Listening and Appraising (written paper) — 1 hour 45 minutes — Recital Hall.",
@@ -602,13 +582,12 @@ window.REVISION_DATA = {
       id: "english-literature",
       name: "English Literature",
       short: "Eng Lit",
-      code: "U5 EnL",
       initials: "ELit",
       color: "#7a3b2e",
       tint: "#f6ebe8",
       board: "Pearson Edexcel International GCSE (IGCSE) English Literature",
       exams: [
-        { paper: "An Inspector Calls (one essay)", date: "2027-01-14", dateLabel: "Thu 14 Jan 2027", weekday: "Thursday", time: "12:00", durationMins: 45, durationLabel: "45 minutes, 30 marks", room: "Jan Mocks Sports Hall", seat: "113" },
+        { paper: "An Inspector Calls (one essay)", date: "2027-01-14", dateLabel: "Thu 14 Jan 2027", weekday: "Thursday", time: "12:00", durationMins: 45, durationLabel: "45 minutes, 30 marks", room: "Sports Hall" },
       ],
       paperNotes: [
         "One paper — An Inspector Calls — 45 minutes (one essay, 30 marks).",
@@ -655,17 +634,16 @@ window.REVISION_DATA = {
       id: "further-maths",
       name: "Further Maths",
       short: "FM",
-      code: "U5 FM",
       initials: "FM",
       color: "#333f48",
       tint: "#e9edee",
       board: "AQA Level 2 Certificate in Further Mathematics",
       exams: [
-        { paper: "Paper 1", date: "2027-01-18", dateLabel: "Mon 18 Jan 2027", weekday: "Monday", time: "08:45", durationMins: 60, durationLabel: "1 hour", room: "Jan Mocks Sports Hall", seat: "28" },
+        { paper: "Paper 1", date: "2027-01-18", dateLabel: "Mon 18 Jan 2027", weekday: "Monday", time: "12:00", durationMins: 60, durationLabel: "1 hour", room: "Sports Hall" },
       ],
       paperNotes: [
         "One mock paper — 1 hour.",
-        "Personal timetable note: this sits at 08:45 on Mon 18 Jan (morning session) — check your printed timetable on the day; the guide's generic grid shows Further Maths in the 12:00 session.",
+        "In the guide timetable this sits in the Mon 18 Jan lunchtime session (12:00), alongside German Listening in the Recital Hall.",
       ],
       topicGroups: [
         { heading: "Topics to revise", items: [
@@ -707,15 +685,15 @@ window.REVISION_DATA = {
   general: {
     examDay: {
       signIn: [
-        "Sign in at the Haywood Centre when you arrive — by 8.25am if you have a morning exam.",
-        "Afternoon only? Sign in at the Haywood Centre between 1.30pm and 1.45pm. Everyone in school for the afternoon must sign in whether sitting an exam or staying for silent study.",
+        "Sign in at the designated sign-in point when you arrive — by 8.25am if you have a morning exam.",
+        "Afternoon only? Sign in at the designated sign-in point between 1.30pm and 1.45pm. Everyone on site for the afternoon must sign in whether sitting an exam or staying for silent study.",
         "Be ready in the Sports Hall foyer 15 minutes before your exam start time.",
-        "Bags must be left in the Stable Block.",
-        "Sign out at the Haywood Centre whenever you leave the site, including after your last exam. Once you leave, you may not return that day.",
+        "Bags must be left in the designated bag-storage area.",
+        "Sign out at the designated sign-in point whenever you leave the site, including after your last exam. Once you leave, you may not return that day.",
         "No Tutor Group registrations during the mock period. Pupils will be sanctioned for not following sign-in/sign-out.",
       ],
       venues: [
-        "All exams in the Sports Hall unless stated on your timetable — Music: Recital Hall; language listening: Recital Hall / alternative venues; Computer Science Paper 2: HA105.",
+        "All exams in the Sports Hall unless stated otherwise — Music: Recital Hall; language listening: Recital Hall / alternative venues; Computer Science Paper 2: computer rooms.",
         "Exam starts: 8:45am morning; 11:30am / 11:45am / 12:00pm lunchtime (check your timetable); 2:00pm afternoon.",
         "Study leave runs Wed 6 Jan – Mon 18 Jan inclusive. No afternoon exam? You may sign out after your morning exam or stay for supervised silent study. Afternoon exam only? Arrive to sign in 1.30–1.45pm.",
       ],
@@ -737,23 +715,23 @@ window.REVISION_DATA = {
         "No toilet breaks in the first or last 15 minutes. If you leave, leave your blazer on the back of the chair.",
         "Plan your time — attempting only half the questions caps you at 50%.",
         "Write clearly; label diagrams. Only black ink. Hand in all work; tag spare paper to your exam paper.",
-        "Invigilator announces the end — stop writing immediately. Stay seated until told; leave in silence.",
-        "Extra time takes place after the published time (speak to Mrs Bailey if this affects you). Access-arrangement students may be seated separately; laptop users sit middle/back of hall.",
+        "Invigilator announces the end — stop writing immediately. Remain in your place until told; leave in silence.",
+        "Extra time takes place after the published time (speak to the exams officer if this affects you). Access-arrangement students may be placed separately; laptop users sit middle/back of hall.",
       ],
       malpractice: [
-        "Communicating with another candidate, looking at another's work, bringing forbidden books/notes/electronic devices (other than a school-approved calculator), or failing to follow invigilator instructions.",
+        "Communicating with another candidate, looking at another's work, bringing forbidden books/notes/electronic devices (other than an approved calculator), or failing to follow invigilator instructions.",
         "Always reported to exam boards — can mean lost marks, zero marks, or a ban from future examinations.",
       ],
       illness: [
-        "Too ill to sit an exam at home: you or a parent/guardian must telephone School reception (01372 822421) as early as possible, then see your Head of Year on return to reschedule.",
-        "Running late: telephone reception (01372 822421). Depending on arrival time, you may not be allowed to sit the exam.",
+        "Too ill to sit an exam at home: you or a parent/guardian must telephone reception as early as possible, then see your Head of Year on return to reschedule.",
+        "Running late: telephone reception. Depending on arrival time, you may not be allowed to sit the exam.",
       ],
     },
     planning: [
       "Start with a revision timetable in roughly 20-minute blocks with a break after each — balance across all subjects; don't overload or under-load.",
       "Five features: (1) list each topic per subject; (2) rate topics Red / Amber / Green, start with Red then Amber; (3) work out time available; (4) match topics to time (more for hardest); (5) tick off completed work.",
       "Holiday guide in the guide: 6 hours/day for 13 days ≈ 12 blocks/day (20m work + 10m break) ≈ 156 blocks. Rank subjects by difficulty (10 = hardest … 1 = easiest), split blocks by those scores.",
-      "FREEMEN'S EXAM 6 Ps — Prior Preparation and Planning Prevents Poor Performance: know what to expect, set aside time for quality revision; night before: normal routine, pack clear-case bag, no cramming, normal bedtime; morning: breakfast, water, journey, devices left at home or in locker.",
+      "The EXAM 6 Ps — Prior Preparation and Planning Prevents Poor Performance: know what to expect, set aside time for quality revision; night before: normal routine, pack clear-case bag, no cramming, normal bedtime; morning: breakfast, water, journey, devices left at home or in locker.",
     ],
     strategies: [
       { heading: "Identify what to revise", items: ["Use the subject pages in this guide / this site to identify areas to concentrate on."] },
@@ -790,11 +768,11 @@ window.REVISION_DATA = {
       "Great notes keep only key terms/definitions, facts/concepts/processes and essential examples; summarise, don't copy; make information visual (maps, flow diagrams, tables, arrows). If you can understand them 3 months later, they are good notes.",
     ],
     contacts: [
-      { label: "Illness or lateness on an exam day", value: "School reception — 01372 822421" },
-      { label: "Extra time and access arrangements", value: "Mrs Bailey" },
+      { label: "Illness or lateness on an exam day", value: "Reception — see printed guide for the number" },
+      { label: "Extra time and access arrangements", value: "Exams officer" },
       { label: "Questions about a subject or paper", value: "Your subject teacher" },
-      { label: "Someone to talk to", value: "Your tutor, Head of Year, or the pastoral team — even though you are not in school, we are still here for you" },
+      { label: "Someone to talk to", value: "Your tutor, Head of Year, or the pastoral team — even though you are not on site, we are still here for you" },
     ],
-    welcome: "Stay calm and confident. Revision is an opportunity to consolidate knowledge rather than a stressful task. If you need to talk to someone during exams, contact the pastoral team. — Mrs Moilliet, Head of Upper Senior School (guide p.2)",
+    welcome: "Stay calm and confident. Revision is an opportunity to consolidate knowledge rather than a stressful task. If you need to talk to someone during exams, contact the pastoral team.",
   },
 };

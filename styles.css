@@ -91,7 +91,6 @@ a.exam-row:hover{background:#f7fafc}
 .exam-main .paper{display:block;color:var(--muted);font-size:14px}
 .exam-badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .badge{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:650;padding:4px 10px;border-radius:99px;background:#eef2f6;color:var(--navy);white-space:nowrap}
-.badge.seat{background:var(--navy);color:var(--amber)}
 .badge .dot{width:9px;height:9px;border-radius:50%;background:var(--sc,#999);display:inline-block}
 .badge.code{background:transparent;border:1px dashed #b9c9d9;color:var(--muted);font-weight:600}
 .past{opacity:.62}
@@ -153,7 +152,6 @@ a.exam-row:hover{background:#f7fafc}
 .subject-hero .board{color:#c9d9e8;margin:0 0 16px;max-width:75ch}
 .hero-exam-chips{display:flex;gap:9px;flex-wrap:wrap}
 .hero-exam-chips .badge{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25)}
-.hero-exam-chips .badge.seat{background:var(--amber);color:var(--navy);border:none}
 .back-link{font-weight:650;text-decoration:none}
 .detail-stack{display:grid;gap:18px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px}
