@@ -96,6 +96,10 @@ Published with GitHub Pages at
 <https://astralradiance.github.io/Revision/> (Pages: deploy from a branch,
 root folder). Each top-menu tab is a separate page (see file list above).
 
+Static assets are referenced with a version query (`?v=2` — bump it when
+`data.js`, `app.js` or `styles.css` change) so browsers do not serve a
+stale cached timetable after a correction.
+
 The site is **dark by default** for comfortable low-light revision, with a
 **Light/Dark toggle** in the top bar. The choice is remembered on the
 device; printing always uses a light background.
