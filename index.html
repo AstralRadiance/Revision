@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U5 Mocks Revision — Carson Tse | Jan 2027</title>
+<meta name="description" content="Personal U5 mock exam revision site for Carson Tse: only the 11 subjects (18 papers) on the personal January 2027 timetable, with topics, resources, tips and exam-day guidance from the school revision guide.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316273a'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' fill='%23f2c14e' text-anchor='middle'%3EU5%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#/" aria-label="U5 Mocks home">
+      <span class="brand-mark" aria-hidden="true">U5</span>
+      <span>
+        <strong>Upper 5 Mocks</strong>
+        <small>Revision Guide 2027 · personalised</small>
+      </span>
+    </a>
+    <nav class="topnav" aria-label="Main">
+      <a href="#timetable">My timetable</a>
+      <a href="#subjects">Subjects</a>
+      <a href="#planner">Plan revision</a>
+      <a href="#exam-day">Exam day</a>
+      <a href="#strategies">Strategies</a>
+    </nav>
+    <button id="printBtn" class="btn btn-ghost" type="button">Print / save</button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- HOME VIEW -->
+  <div id="homeView">
+    <section class="hero">
+      <div class="wrap hero-in">
+        <div class="hero-copy">
+          <p class="eyebrow">City of London Freemen's School · Upper Senior School</p>
+          <h1>Your mocks, organised.<br><span>Only your subjects.</span></h1>
+          <p class="lede" id="studentLine">Carson Tse · U5W2</p>
+          <p class="hero-note">This site takes the school's <em>U5 Mocks Revision Guide 2027</em> and keeps <strong>only the subjects on your personal exam timetable</strong> (12&nbsp;Nov&nbsp;2026). Exam dates, times, rooms and seats below are from that personal timetable — where it differs from the guide's generic grid, yours wins (noted where it happens).</p>
+          <div class="hero-stats" id="heroStats" aria-label="Summary counts"></div>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#timetable">See my 18 exams</a>
+            <a class="btn btn-light" href="#subjects">Go to my 11 subjects</a>
+          </div>
+          <p class="study-leave" id="studyLeave"></p>
+        </div>
+        <aside class="countdown-card" aria-label="Next exam countdown">
+          <p class="eyebrow eyebrow-dark">Next exam</p>
+          <div id="nextExamBox"></div>
+          <div class="count-grid" role="timer" aria-label="Countdown">
+            <div><strong id="cdD">–</strong><span>days</span></div>
+            <div><strong id="cdH">–</strong><span>hours</span></div>
+            <div><strong id="cdM">–</strong><span>mins</span></div>
+            <div><strong id="cdS">–</strong><span>secs</span></div>
+          </div>
+          <p class="cd-note" id="cdNote"></p>
+          <div class="overall">
+            <div class="overall-head"><span>Topics ticked off</span><strong id="overallPct">0%</strong></div>
+            <div class="bar" role="progressbar" aria-label="Overall topic progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overallBarWrap"><span id="overallBar"></span></div>
+            <p id="overallCounts"></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="wrap section" id="timetable" tabindex="-1">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Personal timetable · 12-Nov-26</p>
+          <h2>My exam timetable</h2>
+          <p>18 papers, 6–18 January 2027. Room/seat are from your personal timetable (“RH” = Recital Hall; “Sports Hal…” = Jan Mocks Sports Hall).</p>
+        </div>
+        <label class="filter-label">Filter by subject
+          <select id="ttFilter"><option value="">All subjects</option></select>
+        </label>
+      </div>
+      <div id="timetableList"></div>
+      <p class="fineprint">Generic guide timetable (p.3) vs yours: on Mon 18 Jan the guide puts Further Maths at 12:00, but your personal timetable puts it at <strong>08:45</strong> (seat 28, Sports Hall) with German Listening at 12:00 in the Recital Hall. Always trust the personal timetable — and check it again on the day.</p>
+    </section>
+
+    <section class="wrap section" id="subjects" tabindex="-1">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">From the revision guide, filtered</p>
+          <h2>My subjects — 11, in exam order</h2>
+          <p>Board, papers, topic checklists, resources, tips and common mistakes for each subject on your timetable. Tick topics and set Red / Amber / Green — saved on this device only.</p>
+        </div>
+        <label class="filter-label">Search
+          <input id="subjectSearch" type="search" placeholder="e.g. chem, maths, German…" autocomplete="off">
+        </label>
+      </div>
+      <div id="subjectGrid" class="subject-grid"></div>
+      <details class="not-included">
+        <summary>What was left out — and why</summary>
+        <p>The guide covers 21 subjects. Only these 11 appear on Carson's personal timetable, so only these 11 have pages here. The other guide subjects have <strong>no exam for Carson in January</strong> and are omitted (names only, for audit):</p>
+        <ul id="excludedList"></ul>
+        <p>General guide content that applies to everyone (exam-day rules, planning, strategies, contacts) is kept and personalised below.</p>
+      </details>
+    </section>
+
+    <section class="wrap section" id="planner" tabindex="-1">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Guide pp. 6–8, made usable</p>
+          <h2>Plan my next 20 minutes</h2>
+          <p>The guide's method: 20-minute blocks + 5–10 minute breaks, Red topics first, 80% of time on your “Danger Zone”. This suggests a block from your earliest unfinished exam — you can override the subject.</p>
+        </div>
+      </div>
+      <div class="planner-card">
+        <div class="planner-controls">
+          <label>Subject
+            <select id="planSubject"><option value="">Auto — earliest exam first</option></select>
+          </label>
+          <button class="btn btn-primary" id="suggestBtn" type="button">Suggest a block</button>
+          <button class="btn btn-ghost-dark" id="clearPlanBtn" type="button">Clear today's plan</button>
+        </div>
+        <div id="suggestionBox" class="suggestion" aria-live="polite">
+          <p>Pick “Suggest a block” — it will use your Red/Amber flags and exam order. No flags yet? Start by flagging topics Red/Amber/Green on a subject page.</p>
+        </div>
+        <h3>Today's plan</h3>
+        <ol id="todayPlan" class="today-plan"></ol>
+        <p class="fineprint">Holiday rhythm from the guide (p.6): ~6 hours/day over 13 days ≈ 12 blocks/day — but Christmas/New Year breaks matter too. Rank subjects by difficulty and give hardest subjects more blocks.</p>
+      </div>
+    </section>
+
+    <section class="wrap section" id="exam-day" tabindex="-1">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Guide pp. 4–5</p>
+          <h2>Exam day — before &amp; during</h2>
+          <p>The non-negotiables, distilled from “Exam Information” and “Before and During the Exam”.</p>
+        </div>
+      </div>
+      <div id="examDayGrid" class="info-grid"></div>
+    </section>
+
+    <section class="wrap section" id="strategies" tabindex="-1">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Guide pp. 6–8</p>
+          <h2>Planning &amp; strategies that work</h2>
+        </div>
+      </div>
+      <div id="planningBox" class="planning-box"></div>
+      <div id="strategyGrid" class="info-grid"></div>
+      <h3 class="subhead">Top tips from current students (p.8)</h3>
+      <ol id="topTips" class="tips-list"></ol>
+    </section>
+
+    <section class="wrap section" id="contacts">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Guide p.2</p>
+          <h2>Who to contact</h2>
+        </div>
+      </div>
+      <div id="contactsGrid" class="contact-grid"></div>
+      <blockquote class="welcome-quote" id="welcomeQuote"></blockquote>
+    </section>
+  </div>
+
+  <!-- SUBJECT VIEW -->
+  <div id="subjectView" hidden>
+    <section class="wrap subject-hero" id="subjectHero"></section>
+    <section class="wrap section-tight">
+      <p><a href="#subjects" class="back-link">← Back to all my subjects</a></p>
+      <div id="subjectDetail"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <p><strong>U5 Mocks Revision 2027 — Carson Tse (personalised)</strong></p>
+    <p>Built from <em>U5 Mocks Revision Guide 2027</em> (City of London Freemen's School) filtered by <em>Student Exam Timetables_202611121511.pdf</em>. Topics, tips and mistakes are the guide's, organised — not new content. Progress (ticks &amp; RAG flags) is stored only in this browser (localStorage); nothing is uploaded.</p>
+    <p class="fineprint">Check your printed personal timetable for room/seat changes, and ask your subject teacher if anything here disagrees with class guidance.</p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
