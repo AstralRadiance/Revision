@@ -58,9 +58,8 @@ Notes preserved from the guide:
 
 - German durations (Writing 80m, Reading 60m, Listening 60m) match the
   **Higher** papers.
-- On Mon 18 Jan, Further Maths (12:00) and German Listening (12:00,
-  Recital Hall) run in the same lunchtime session, followed by Biology
-  Paper 2 at 14:00.
+- On Mon 18 Jan, Further Maths is at 08:45 (Sports Hall), German
+  Listening at 12:00 (Recital Hall), followed by Biology Paper 2 at 14:00.
 - Biology's guide page has no "common mistakes" list — the site says
   so rather than inventing one.
 - English Literature has a single topic (*An Inspector Calls*) in the guide.
