@@ -218,22 +218,25 @@
     }
     return null;
   }
+  var currentSuggestion = null;
   function renderSuggestion() {
     var box = $("suggestionBox");
     if (!box) return;
     var sid = $("planSubject") ? $("planSubject").value || "" : "";
     var sug = pickSuggestion(sid);
+    currentSuggestion = sug;
     if (!sug) {
       box.innerHTML = "<h3>All topics ticked off 🎉</h3><p>Every checklist item in scope is done. Revisit Red/Amber topics, do timed past papers, or reset flags on a subject page if your confidence changed.</p>";
+      if (typeof updateTimerTopicPreview === "function") updateTimerTopicPreview();
       return;
     }
     var flag = state.rag[topicKey(sug.subject.id, sug.index)];
     var flagLabel = flag === "R" ? "Red — Danger Zone: spend your 80% here." : flag === "A" ? "Amber — almost there." : flag === "G" ? "Green — quick confidence check." : "Not flagged yet — flag it R/A/G on the subject page after this block.";
     box.innerHTML =
-      "<p class=\"eyebrow\" style=\"color:var(--amber-d)\">Suggested 20-minute block</p>" +
+      "<p class=\"eyebrow\" style=\"color:var(--amber-d)\">Suggested block</p>" +
       "<h3>" + esc(sug.topic) + "</h3>" +
       "<p><strong>" + esc(sug.subject.name) + "</strong> · exam " + esc(sug.exam.dateLabel) + " " + esc(sug.exam.time) + " (" + esc(sug.exam.paper) + ") · " + flagLabel + "</p>" +
-      "<p>20 min focused work → 5–10 min break. Test yourself from memory before re-reading (blurting), then check.</p>" +
+      "<p>Work through it for one focus block (20 min by default), then take the break. Test yourself from memory before re-reading (blurting), then check — then press Start on the timer below.</p>" +
       '<button class="btn btn-primary" id="addBlockBtn" type="button">Add to today\u2019s plan</button> ' +
       '<a class="btn btn-ghost-dark" href="' + subjectUrl(sug.subject.id) + '">Open subject page</a>';
     var btn = $("addBlockBtn");
@@ -241,6 +244,7 @@
       state.plan.push({ subjectId: sug.subject.id, topic: sug.topic, at: new Date().toISOString() });
       save(); renderPlan();
     });
+    if (typeof updateTimerTopicPreview === "function") updateTimerTopicPreview();
   }
   function renderPlan() {
     var el = $("todayPlan");
@@ -254,6 +258,255 @@
     el.querySelectorAll("[data-rm]").forEach(function (b) {
       b.addEventListener("click", function () { state.plan.splice(Number(b.getAttribute("data-rm")), 1); save(); renderPlan(); });
     });
+  }
+
+  /* ---------- Focus timer (planner page): work / break cycles ---------- */
+  var TIMER_KEY = "u5-timer-v1";
+  var timer = { phase: "work", running: false, started: false, totalSecs: 20 * 60, remainingSecs: 20 * 60, endAt: 0, workMins: 20, breakMins: 5, cycles: 0, topic: "" };
+  var timerInt = null, audioCtx = null, originalTitle = null;
+  function fmtClock(secs) {
+    secs = Math.max(0, Math.round(secs));
+    var h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60), s = secs % 60;
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    return h > 0 ? h + ":" + pad(m) + ":" + pad(s) : m + ":" + pad(s);
+  }
+  function clampMins(v, min, max, fb) { var n = parseInt(v, 10); if (isNaN(n)) return fb; return Math.min(max, Math.max(min, n)); }
+  function readDurations() {
+    var wEl = $("timerWorkMin"), bEl = $("timerBreakMin");
+    var w = clampMins(wEl ? wEl.value : timer.workMins, 1, 240, 20);
+    var b = clampMins(bEl ? bEl.value : timer.breakMins, 0, 60, 5);
+    if (wEl) wEl.value = w;
+    if (bEl) bEl.value = b;
+    return { work: w, brk: b };
+  }
+  function saveTimer() {
+    try { localStorage.setItem(TIMER_KEY, JSON.stringify({ phase: timer.phase, totalSecs: timer.totalSecs, remainingSecs: timer.remainingSecs, endAt: timer.running ? timer.endAt : 0, started: timer.started, workMins: timer.workMins, breakMins: timer.breakMins, cycles: timer.cycles, topic: timer.topic })); } catch (e) {}
+  }
+  function loadTimer() {
+    try {
+      var s = JSON.parse(localStorage.getItem(TIMER_KEY) || "null");
+      if (!s || typeof s !== "object") return null;
+      if (s.phase === "work" || s.phase === "break") timer.phase = s.phase;
+      if (s.totalSecs > 0) timer.totalSecs = s.totalSecs;
+      if (s.remainingSecs >= 0) timer.remainingSecs = s.remainingSecs;
+      if (s.endAt) timer.endAt = s.endAt;
+      if (s.started) timer.started = true;
+      if (s.workMins) timer.workMins = s.workMins;
+      if (s.breakMins >= 0) timer.breakMins = s.breakMins;
+      if (s.cycles >= 0) timer.cycles = s.cycles;
+      if (s.topic) timer.topic = s.topic;
+      return s;
+    } catch (e) { return null; }
+  }
+  function setTimerStatus(msg) { var el = $("timerStatus"); if (el) el.textContent = msg; }
+  function ensureAudio() {
+    try {
+      if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    } catch (e) {}
+  }
+  function beep() {
+    var box = $("timerSound");
+    if (box && !box.checked) return;
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      var t0 = audioCtx.currentTime;
+      [0, 0.22].forEach(function (off) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "sine"; o.frequency.value = 880;
+        g.gain.setValueAtTime(0.0001, t0 + off);
+        g.gain.exponentialRampToValueAtTime(0.18, t0 + off + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + off + 0.18);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t0 + off); o.stop(t0 + off + 0.2);
+      });
+    } catch (e) {}
+  }
+  function stopTimerInterval() { if (timerInt) { clearInterval(timerInt); timerInt = null; } }
+  function startTimerInterval() { stopTimerInterval(); timerInt = setInterval(tickTimer, 200); }
+  function renderTimer() {
+    var disp = $("timerDisplay");
+    if (!disp) return;
+    var rem = Math.max(0, Math.ceil(timer.remainingSecs));
+    disp.textContent = fmtClock(rem);
+    disp.setAttribute("aria-label", fmtClock(rem) + " remaining");
+    var card = $("timerCard");
+    if (card) card.setAttribute("data-phase", timer.phase);
+    var label = $("timerPhaseLabel");
+    if (label) label.textContent = timer.phase === "work" ? "Work block" : "Break — recharge";
+    var bar = $("timerBar"), wrap = $("timerBarWrap");
+    var pct = timer.totalSecs > 0 ? Math.round((1 - rem / timer.totalSecs) * 100) : 0;
+    pct = Math.min(100, Math.max(0, pct));
+    if (bar) bar.style.width = pct + "%";
+    if (wrap) wrap.setAttribute("aria-valuenow", pct);
+    var cyc = $("timerCycles");
+    if (cyc) cyc.textContent = timer.cycles;
+    var topicEl = $("timerTopicLabel");
+    if (topicEl) {
+      if (timer.topic) topicEl.textContent = (timer.phase === "work" ? "Block: " : "Break after: ") + timer.topic;
+      else if (currentSuggestion) topicEl.textContent = "Up next: " + currentSuggestion.topic + " — " + currentSuggestion.subject.name + ". Press Start.";
+      else topicEl.textContent = "Suggest a block above, then press Start.";
+    }
+    var startBtn = $("timerStartBtn"), pauseBtn = $("timerPauseBtn");
+    if (startBtn) {
+      startBtn.disabled = timer.running;
+      startBtn.textContent = timer.running ? "Running…" : (timer.started ? "▶ Resume" : "▶ Start");
+    }
+    if (pauseBtn) pauseBtn.disabled = !timer.running;
+    document.querySelectorAll(".timer-preset, .timer-custom input, #timerApplyBtn").forEach(function (el) { el.disabled = timer.running; });
+    if (timer.running && originalTitle) document.title = "(" + fmtClock(rem) + ") " + (timer.phase === "work" ? "Work" : "Break") + " — U5 Mocks Revision";
+    else if (originalTitle) document.title = originalTitle;
+  }
+  function updateTimerTopicPreview() { if ($("timerDisplay") && !timer.topic) renderTimer(); }
+  function tickTimer() {
+    var rem = Math.ceil((timer.endAt - Date.now()) / 1000);
+    if (rem <= 0) { timer.remainingSecs = 0; phaseComplete(false); return; }
+    timer.remainingSecs = rem;
+    renderTimer();
+  }
+  function phaseComplete(skipped) {
+    var was = timer.phase;
+    stopTimerInterval();
+    timer.running = false; timer.endAt = 0;
+    beep();
+    if (was === "work") {
+      timer.cycles++;
+      if (timer.breakMins > 0) {
+        timer.phase = "break";
+        timer.totalSecs = timer.breakMins * 60;
+        timer.remainingSecs = timer.totalSecs;
+        timer.endAt = Date.now() + timer.remainingSecs * 1000;
+        timer.running = true; timer.started = true;
+        startTimerInterval();
+        setTimerStatus(skipped ? "⏭ Work block skipped — break started (" + timer.breakMins + " min). Stretch, water, look away from the screen."
+          : "✅ Work block done" + (timer.topic ? " — " + timer.topic : "") + ". Break started (" + timer.breakMins + " min): stretch, water, look away from the screen.");
+      } else {
+        timer.phase = "work";
+        timer.totalSecs = timer.workMins * 60;
+        timer.remainingSecs = timer.totalSecs;
+        timer.topic = ""; timer.started = false;
+        setTimerStatus("✅ Work block done. Break length is 0 min — suggest your next block above, then press Start.");
+      }
+    } else {
+      timer.phase = "work";
+      timer.totalSecs = timer.workMins * 60;
+      timer.remainingSecs = timer.totalSecs;
+      timer.topic = ""; timer.started = false;
+      setTimerStatus(skipped ? "⏭ Break skipped — press Start to begin the next work block."
+        : "⏰ Break over — press Start to begin the next work block (suggest one above if you need a new topic).");
+    }
+    saveTimer();
+    renderTimer();
+  }
+  function startTimer() {
+    if (timer.running) return;
+    ensureAudio();
+    if (!timer.topic && timer.phase === "work" && currentSuggestion) {
+      timer.topic = currentSuggestion.topic + " (" + currentSuggestion.subject.name + ")";
+    }
+    timer.endAt = Date.now() + Math.max(1, Math.ceil(timer.remainingSecs)) * 1000;
+    timer.running = true; timer.started = true;
+    startTimerInterval();
+    saveTimer();
+    renderTimer();
+    setTimerStatus(timer.phase === "work"
+      ? (timer.remainingSecs < timer.totalSecs ? "Resumed — keep going." : "Focusing" + (timer.topic ? ": " + timer.topic : "") + ". Test yourself from memory, then check.")
+      : "Break running — recharge, then press Start for the next block when you're ready.");
+  }
+  function pauseTimer() {
+    if (!timer.running) return;
+    timer.remainingSecs = Math.max(0, Math.ceil((timer.endAt - Date.now()) / 1000));
+    timer.running = false; timer.endAt = 0;
+    stopTimerInterval();
+    saveTimer();
+    renderTimer();
+    setTimerStatus("Paused at " + fmtClock(timer.remainingSecs) + " — press Resume to continue.");
+  }
+  function skipTimer() {
+    if (!timer.running && !timer.started) {
+      // Idle at full length: just flip to the other phase, ready to start.
+      timer.phase = timer.phase === "work" ? "break" : "work";
+      timer.started = false;
+      if (timer.phase === "work") timer.topic = "";
+      timer.totalSecs = (timer.phase === "work" ? timer.workMins : timer.breakMins) * 60;
+      timer.remainingSecs = timer.totalSecs;
+      saveTimer(); renderTimer();
+      setTimerStatus("Skipped to " + (timer.phase === "work" ? "work" : "break") + " — press Start when ready.");
+      return;
+    }
+    phaseComplete(true);
+  }
+  function resetTimer() {
+    stopTimerInterval();
+    var d = readDurations();
+    timer.workMins = d.work; timer.breakMins = d.brk;
+    timer.phase = "work"; timer.running = false; timer.endAt = 0;
+    timer.totalSecs = timer.workMins * 60; timer.remainingSecs = timer.totalSecs;
+    timer.cycles = 0; timer.topic = ""; timer.started = false;
+    saveTimer(); renderTimer();
+    setTimerStatus("Reset — ready. Suggest a block above, then press Start (" + timer.workMins + " min work / " + timer.breakMins + " min break).");
+  }
+  function applyDurations() {
+    if (timer.running) return;
+    var d = readDurations();
+    timer.workMins = d.work; timer.breakMins = d.brk;
+    timer.phase = "work";
+    timer.totalSecs = timer.workMins * 60;
+    timer.remainingSecs = timer.totalSecs;
+    timer.topic = ""; timer.started = false;
+    saveTimer(); renderTimer();
+    setTimerStatus("Timer set to " + timer.workMins + " min work / " + timer.breakMins + " min break. Press Start when ready.");
+  }
+  function initTimer() {
+    if (!$("timerDisplay")) return;
+    originalTitle = document.title;
+    var saved = loadTimer();
+    var wEl = $("timerWorkMin"), bEl = $("timerBreakMin");
+    if (wEl) wEl.value = timer.workMins;
+    if (bEl) bEl.value = timer.breakMins;
+    if (saved && saved.endAt) {
+      var rem = Math.ceil((saved.endAt - Date.now()) / 1000);
+      if (rem > 0) {
+        timer.remainingSecs = rem; timer.totalSecs = saved.totalSecs || timer.totalSecs;
+        timer.running = true; timer.endAt = saved.endAt; timer.started = true;
+        startTimerInterval();
+        setTimerStatus("Welcome back — your timer resumed where it left off.");
+      } else {
+        var was = timer.phase;
+        if (was === "work") timer.cycles++;
+        timer.phase = was === "work" ? "break" : "work";
+        if (timer.phase === "work") timer.topic = "";
+        timer.totalSecs = (timer.phase === "work" ? timer.workMins : timer.breakMins) * 60;
+        timer.remainingSecs = timer.totalSecs;
+        timer.running = false; timer.endAt = 0; timer.started = false;
+        setTimerStatus("A " + (was === "work" ? "work block" : "break") + " finished while you were away — " + (timer.phase === "break" ? "your break is ready to start." : "press Start for the next work block."));
+      }
+    }
+    // Mark the preset matching the loaded durations, if any.
+    document.querySelectorAll(".timer-preset").forEach(function (btn) {
+      if (Number(btn.getAttribute("data-work")) === timer.workMins && Number(btn.getAttribute("data-break")) === timer.breakMins) btn.classList.add("active");
+      btn.addEventListener("click", function () {
+        if (timer.running) return;
+        if (wEl) wEl.value = btn.getAttribute("data-work");
+        if (bEl) bEl.value = btn.getAttribute("data-break");
+        document.querySelectorAll(".timer-preset").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        applyDurations();
+      });
+    });
+    var applyBtn = $("timerApplyBtn");
+    if (applyBtn) applyBtn.addEventListener("click", function () {
+      document.querySelectorAll(".timer-preset").forEach(function (b) { b.classList.remove("active"); });
+      applyDurations();
+    });
+    var startBtn = $("timerStartBtn"), pauseBtn = $("timerPauseBtn"), skipBtn = $("timerSkipBtn"), resetBtn = $("timerResetBtn");
+    if (startBtn) startBtn.addEventListener("click", startTimer);
+    if (pauseBtn) pauseBtn.addEventListener("click", pauseTimer);
+    if (skipBtn) skipBtn.addEventListener("click", skipTimer);
+    if (resetBtn) resetBtn.addEventListener("click", resetTimer);
+    saveTimer();
+    renderTimer();
   }
 
   /* ---------- Exam day / strategies / contacts pages ---------- */
@@ -393,6 +646,7 @@
   renderSubjects("");
   renderSuggestion();
   renderPlan();
+  initTimer();
   renderExamDay();
   renderStrategies();
   renderContacts();
