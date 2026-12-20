@@ -54,6 +54,34 @@
       <div id="suggestionBox" class="suggestion" aria-live="polite">
         <p>Pick "Suggest a block" — it will use your Red/Amber flags and exam order. No flags yet? Start by flagging topics Red/Amber/Green on a <a href="subjects.html">subject page</a>.</p>
       </div>
+      <div class="timer-card" id="timerCard" data-phase="work">
+        <div class="timer-head">
+          <div>
+            <p class="eyebrow" style="color:var(--amber-d)">Focus timer — work / break</p>
+            <h3 id="timerPhaseLabel">Work block</h3>
+            <p id="timerTopicLabel" class="timer-topic">Suggest a block above, then press Start.</p>
+          </div>
+          <div class="timer-cycles"><strong id="timerCycles">0</strong><span>work blocks done</span></div>
+        </div>
+        <div class="timer-display" id="timerDisplay" role="timer" aria-label="20 minutes remaining">20:00</div>
+        <div class="bar timer-bar" role="progressbar" aria-label="Phase progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="timerBarWrap"><span id="timerBar"></span></div>
+        <div class="timer-presets" role="group" aria-label="Timer length presets">
+          <button type="button" class="timer-preset active" data-work="20" data-break="5">20 / 5 · Guide</button>
+          <button type="button" class="timer-preset" data-work="25" data-break="5">25 / 5 · Pomodoro</button>
+          <button type="button" class="timer-preset" data-work="50" data-break="10">50 / 10 · Deep work</button>
+          <label class="timer-custom">Work <input type="number" id="timerWorkMin" min="1" max="240" value="20" aria-label="Work minutes"> min</label>
+          <label class="timer-custom">Break <input type="number" id="timerBreakMin" min="0" max="60" value="5" aria-label="Break minutes"> min</label>
+          <button type="button" class="btn btn-ghost-dark timer-apply" id="timerApplyBtn">Apply</button>
+        </div>
+        <div class="timer-controls">
+          <button class="btn btn-primary" id="timerStartBtn" type="button">▶ Start</button>
+          <button class="btn btn-ghost-dark" id="timerPauseBtn" type="button" disabled>Pause</button>
+          <button class="btn btn-ghost-dark" id="timerSkipBtn" type="button">Skip →</button>
+          <button class="btn btn-ghost-dark" id="timerResetBtn" type="button">Reset</button>
+          <label class="timer-sound"><input type="checkbox" id="timerSound" checked> Beep when a phase ends</label>
+        </div>
+        <p id="timerStatus" class="timer-status" aria-live="polite">Ready — press Start when you begin the block above. Work blocks auto-switch to a break; the next work block waits for you to press Start.</p>
+      </div>
       <h3>Today's plan</h3>
       <ol id="todayPlan" class="today-plan"></ol>
       <p class="fineprint">Holiday rhythm from the guide (p.6): ~6 hours/day over 13 days ≈ 12 blocks/day — but Christmas/New Year breaks matter too. Rank subjects by difficulty and give hardest subjects more blocks.</p>

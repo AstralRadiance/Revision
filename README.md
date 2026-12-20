@@ -21,7 +21,7 @@ Files:
 | `timetable.html` | Exam timetable (18 papers, filterable by subject) |
 | `subjects.html` | Subject list (11 subjects, searchable) |
 | `subject.html?subject=<id>` | One page template for each subject: exams, topic checklist, resources, tips, mistakes |
-| `planner.html` | Next-block revision planner + today's plan |
+| `planner.html` | Next-block revision planner, focus timer (work/break), today's plan |
 | `exam-day.html` | Before-and-during exam guidance |
 | `strategies.html` | Planning & revision strategies + top tips |
 | `contacts.html` | Who to contact + welcome message |
@@ -78,6 +78,10 @@ numbers are cited in section headings for back-referencing.
 - Filterable timetable by subject.
 - Per-topic **tick-off + Red/Amber/Green** flags (the guide's planning
   method), per-subject progress bars.
+- **Focus timer** on the planner page: 20/5 (guide), 25/5 and 50/10 presets
+  plus custom lengths, Start/Pause/Skip/Reset, automatic work-to-break
+  switching, cycle counter, optional end-of-phase beep, and resume after
+  reload (state kept in `localStorage`).
 - "Suggest a block" planner: picks the earliest unfinished topic
   (Red → Amber → unflagged → Green) from the subject with the soonest exam,
   building a 20-minute-block plan.
