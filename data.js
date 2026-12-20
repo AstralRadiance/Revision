@@ -639,11 +639,11 @@ window.REVISION_DATA = {
       tint: "#e9edee",
       board: "AQA Level 2 Certificate in Further Mathematics",
       exams: [
-        { paper: "Paper 1", date: "2027-01-18", dateLabel: "Mon 18 Jan 2027", weekday: "Monday", time: "12:00", durationMins: 60, durationLabel: "1 hour", room: "Sports Hall" },
+        { paper: "Paper 1", date: "2027-01-18", dateLabel: "Mon 18 Jan 2027", weekday: "Monday", time: "08:45", durationMins: 60, durationLabel: "1 hour", room: "Sports Hall" },
       ],
       paperNotes: [
         "One mock paper — 1 hour.",
-        "In the guide timetable this sits in the Mon 18 Jan lunchtime session (12:00), alongside German Listening in the Recital Hall.",
+        "Mon 18 Jan morning session (08:45, Sports Hall) — before German Listening at 12:00 in the Recital Hall.",
       ],
       topicGroups: [
         { heading: "Topics to revise", items: [
