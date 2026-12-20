@@ -147,29 +147,31 @@
   function renderTimetable(filterId) {
     var wrap = $("timetableList");
     if (!wrap) return;
-    var exams = allExams().filter(function (e) { return !filterId || e.subjectId === filterId; });
-    var byDay = {};
-    exams.forEach(function (e) { (byDay[e.date] = byDay[e.date] || []).push(e); });
+    var all = allExams();
+    var exams = all.filter(function (e) { return !filterId || e.subjectId === filterId; });
+    var countEl = $("ttCount");
+    if (countEl) countEl.textContent = "Showing " + exams.length + " of " + all.length + " exams · 6–18 Jan 2027";
+    if (!exams.length) { wrap.innerHTML = '<p class="empty-note">No exams for this filter.</p>'; return; }
     var now = new Date();
-    wrap.innerHTML = Object.keys(byDay).sort().map(function (date) {
-      var dayExams = byDay[date];
-      var label = dayExams[0].dateLabel;
-      var d = daysUntilExam(dayExams[0]);
-      var chip = examDateTime(dayExams[0]) < now ? '<span class="countdown-chip done-chip">done</span>'
-        : d === 0 ? '<span class="countdown-chip">today</span>'
-        : d === 1 ? '<span class="countdown-chip">tomorrow</span>'
-        : '<span class="countdown-chip">in ' + d + ' days</span>';
-      var rows = dayExams.map(function (e) {
-        var past = examDateTime(e) < now;
-        return '<a class="exam-row' + (past ? " past" : "") + '" href="' + subjectUrl(e.subjectId) + '" aria-label="' + esc(e.subjectName + " " + e.paper) + '">' +
-          '<div class="exam-time"><strong>' + esc(e.time) + '</strong><span>' + fmtDuration(e.durationMins) + '</span></div>' +
-          '<div class="exam-main"><strong>' + esc(e.subjectName) + '</strong><span class="paper">' + esc(e.paper) + ' · ' + esc(e.durationLabel) + '</span></div>' +
-          '<div class="exam-badges">' +
-          '<span class="badge"><span class="dot" style="--sc:' + esc(e.color) + '"></span>' + esc(e.subjectName) + '</span>' +
-          '<span class="badge">' + esc(e.room) + '</span></div></a>';
-      }).join("");
-      return '<div class="day-block"><div class="day-head"><h3>' + esc(label) + '</h3>' + chip + "</div>" + rows + "</div>";
-    }).join("") || '<p class="empty-note">No exams for this filter.</p>';
+    var lastDate = null;
+    var rows = exams.map(function (e) {
+      var isFirstOfDay = e.date !== lastDate;
+      lastDate = e.date;
+      var parts = e.dateLabel.split(" "); // "Wed 6 Jan 2027"
+      var shortDate = parts[1] + " " + parts[2];
+      var d = daysUntilExam(e);
+      var chipText = examDateTime(e) < now ? "done" : d === 0 ? "today" : d === 1 ? "tomorrow" : "in " + d + "d";
+      var dateCell = isFirstOfDay
+        ? "<strong>" + esc(shortDate) + "</strong><span>" + esc(e.weekday) + ' · <span class="tt-chip' + (examDateTime(e) < now ? " done-chip" : "") + '">' + esc(chipText) + "</span></span>"
+        : '<span class="tt-date-cont" aria-hidden="true">–</span><span class="sr-only">' + esc(shortDate) + ", " + esc(e.weekday) + "</span>";
+      return '<tr' + (isFirstOfDay ? ' class="is-day-start' + (examDateTime(e) < now ? " past" : "") + '"' : (examDateTime(e) < now ? ' class="past"' : "")) + ">" +
+        '<td class="tt-date">' + dateCell + "</td>" +
+        '<td class="tt-time">' + esc(e.time) + "</td>" +
+        '<td><a class="tt-exam" href="' + subjectUrl(e.subjectId) + '" aria-label="' + esc(e.subjectName + " " + e.paper) + '"><span class="dot" style="--sc:' + esc(e.color) + '" aria-hidden="true"></span><strong>' + esc(e.subjectName) + "</strong> <span>" + esc(e.paper) + " · " + esc(e.durationLabel) + "</span></a></td>" +
+        '<td class="tt-len">' + fmtDuration(e.durationMins) + "</td>" +
+        '<td class="tt-venue">' + esc(e.room) + "</td></tr>";
+    }).join("");
+    wrap.innerHTML = '<div class="tt-wrap"><table class="tt-table"><thead><tr><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Exam</th><th scope="col">Length</th><th scope="col">Venue</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
   }
 
   /* ---------- Subjects grid (home + subjects page) ---------- */
@@ -237,8 +239,11 @@
       "<h3>" + esc(sug.topic) + "</h3>" +
       "<p><strong>" + esc(sug.subject.name) + "</strong> · exam " + esc(sug.exam.dateLabel) + " " + esc(sug.exam.time) + " (" + esc(sug.exam.paper) + ") · " + flagLabel + "</p>" +
       "<p>Work through it for one focus block (20 min by default), then take the break. Test yourself from memory before re-reading (blurting), then check — then press Start on the timer below.</p>" +
-      '<button class="btn btn-primary" id="addBlockBtn" type="button">Add to today\u2019s plan</button> ' +
+      '<button class="btn btn-primary" id="startSuggestBtn" type="button">▶ Start timer for this block</button> ' +
+      '<button class="btn btn-ghost-dark" id="addBlockBtn" type="button">Add to today\u2019s plan</button> ' +
       '<a class="btn btn-ghost-dark" href="' + subjectUrl(sug.subject.id) + '">Open subject page</a>';
+    var startBtn = $("startSuggestBtn");
+    if (startBtn) startBtn.addEventListener("click", function () { startTimerForSuggestion(sug); });
     var btn = $("addBlockBtn");
     if (btn) btn.addEventListener("click", function () {
       state.plan.push({ subjectId: sug.subject.id, topic: sug.topic, at: new Date().toISOString() });
@@ -336,10 +341,16 @@
     var label = $("timerPhaseLabel");
     if (label) label.textContent = timer.phase === "work" ? "Work block" : "Break — recharge";
     var bar = $("timerBar"), wrap = $("timerBarWrap");
-    var pct = timer.totalSecs > 0 ? Math.round((1 - rem / timer.totalSecs) * 100) : 0;
+    var fracRemain = (timer.running && timer.endAt) ? Math.max(0, (timer.endAt - Date.now()) / 1000) : rem;
+    var pct = timer.totalSecs > 0 ? Math.round((1 - fracRemain / timer.totalSecs) * 100) : 0;
     pct = Math.min(100, Math.max(0, pct));
     if (bar) bar.style.width = pct + "%";
     if (wrap) wrap.setAttribute("aria-valuenow", pct);
+    var elapsedEl = $("timerElapsed");
+    if (elapsedEl) {
+      var elapsedSecs = Math.max(0, Math.floor(timer.totalSecs - fracRemain));
+      elapsedEl.textContent = "Elapsed " + fmtClock(elapsedSecs) + " of " + fmtClock(timer.totalSecs) + " · " + fmtClock(rem) + " left";
+    }
     var cyc = $("timerCycles");
     if (cyc) cyc.textContent = timer.cycles;
     var topicEl = $("timerTopicLabel");
@@ -458,6 +469,19 @@
     saveTimer(); renderTimer();
     setTimerStatus("Timer set to " + timer.workMins + " min work / " + timer.breakMins + " min break. Press Start when ready.");
   }
+  function startTimerForSuggestion(sug) {
+    if (!$("timerDisplay") || !sug) return;
+    // Bind a fresh work block to this suggestion (keeps the cycle count).
+    stopTimerInterval();
+    var d = readDurations();
+    timer.workMins = d.work; timer.breakMins = d.brk;
+    timer.phase = "work"; timer.running = false; timer.endAt = 0; timer.started = false;
+    timer.totalSecs = timer.workMins * 60; timer.remainingSecs = timer.totalSecs;
+    timer.topic = sug.topic + " (" + sug.subject.name + ")";
+    startTimer();
+    var card = $("timerCard");
+    if (card && card.scrollIntoView) { try { card.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} }
+  }
   function initTimer() {
     if (!$("timerDisplay")) return;
     originalTitle = document.title;
@@ -505,6 +529,7 @@
     if (pauseBtn) pauseBtn.addEventListener("click", pauseTimer);
     if (skipBtn) skipBtn.addEventListener("click", skipTimer);
     if (resetBtn) resetBtn.addEventListener("click", resetTimer);
+    document.addEventListener("visibilitychange", function () { if (timer.running && document.visibilityState === "visible") tickTimer(); });
     saveTimer();
     renderTimer();
   }
@@ -606,6 +631,15 @@
 
     $("subjectDetail").innerHTML = '<div class="detail-stack">' + examsHtml + topicsHtml + resourcesHtml + tipsHtml + mistakesHtml + "</div>";
 
+    $("subjectDetail").querySelectorAll(".topic-row").forEach(function (row) {
+      row.addEventListener("click", function (ev) {
+        if (ev.target.closest("button, input, label, a")) return;
+        var cb = row.querySelector("[data-done]");
+        if (!cb) return;
+        cb.checked = !cb.checked;
+        cb.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    });
     $("subjectDetail").querySelectorAll("[data-done]").forEach(function (cb) {
       cb.addEventListener("change", function () {
         var k = cb.getAttribute("data-done");

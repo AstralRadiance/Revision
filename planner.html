@@ -64,11 +64,13 @@
           <div class="timer-cycles"><strong id="timerCycles">0</strong><span>work blocks done</span></div>
         </div>
         <div class="timer-display" id="timerDisplay" role="timer" aria-label="20 minutes remaining">20:00</div>
+        <p class="timer-elapsed" id="timerElapsed">Elapsed 0:00 of 20:00</p>
         <div class="bar timer-bar" role="progressbar" aria-label="Phase progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="timerBarWrap"><span id="timerBar"></span></div>
         <div class="timer-presets" role="group" aria-label="Timer length presets">
           <button type="button" class="timer-preset active" data-work="20" data-break="5">20 / 5 · Guide</button>
           <button type="button" class="timer-preset" data-work="25" data-break="5">25 / 5 · Pomodoro</button>
           <button type="button" class="timer-preset" data-work="50" data-break="10">50 / 10 · Deep work</button>
+          <button type="button" class="timer-preset" data-work="1" data-break="1">1 / 1 · Test</button>
           <label class="timer-custom">Work <input type="number" id="timerWorkMin" min="1" max="240" value="20" aria-label="Work minutes"> min</label>
           <label class="timer-custom">Break <input type="number" id="timerBreakMin" min="0" max="60" value="5" aria-label="Break minutes"> min</label>
           <button type="button" class="btn btn-ghost-dark timer-apply" id="timerApplyBtn">Apply</button>
