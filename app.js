@@ -1,4 +1,8 @@
-/* U5 Mocks Revision app. All content from data.js (revision guide). */
+/* U5 Mocks Revision app — multi-page site.
+   Pages: index.html, timetable.html, subjects.html, subject.html,
+   planner.html, exam-day.html, strategies.html, contacts.html.
+   Each page loads data.js + this file; functions below only run when
+   their target elements exist on the page. */
 (function () {
   "use strict";
   var DATA = window.REVISION_DATA;
@@ -9,6 +13,7 @@
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function $(id) { return document.getElementById(id); }
+  function subjectUrl(id) { return "subject.html?subject=" + encodeURIComponent(id); }
   function subjectById(id) { return DATA.subjects.find(function (s) { return s.id === id; }); }
   function allExams() {
     var out = [];
@@ -18,7 +23,6 @@
   }
   function examDateTime(e) { return new Date(e.date + "T" + e.time + ":00"); }
   function fmtDuration(mins) {
-    if (mins >= 120 && mins % 60 === 0) return (mins / 60) + "h";
     if (mins % 60 === 0) return (mins / 60) + "h";
     var h = Math.floor(mins / 60), m = mins % 60;
     return (h ? h + "h " : "") + m + "m";
@@ -48,9 +52,52 @@
     var d = new Date(e.date + "T00:00:00"); d.setHours(0, 0, 0, 0);
     return Math.round((d - now) / 86400000);
   }
+  function listHtml(items) { return "<ul>" + items.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>"; }
+
+  /* ---------- Nav active state ---------- */
+  function initNav() {
+    var page = document.body.getAttribute("data-page") || "home";
+    var key = page === "subject" ? "subjects" : page;
+    document.querySelectorAll(".topnav a[data-nav]").forEach(function (a) {
+      if (a.getAttribute("data-nav") === key) a.setAttribute("aria-current", "page");
+    });
+  }
+
+  /* ---------- Theme (dark by default; toggle saved on this device) ---------- */
+  function initTheme() {
+    var btn = $("themeToggle");
+    if (!btn) return;
+    function sync() {
+      var dark = document.documentElement.getAttribute("data-theme") !== "light";
+      btn.textContent = dark ? "\u2600 Light" : "\u263E Dark";
+      btn.setAttribute("aria-pressed", dark ? "true" : "false");
+      btn.title = dark ? "Switch to light theme" : "Switch to dark theme";
+    }
+    sync();
+    btn.addEventListener("click", function () {
+      var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("u5-theme", next); } catch (e) {}
+      sync();
+    });
+  }
+
+  /* ---------- Select options shared by timetable/planner pages ---------- */
+  function populateSelects() {
+    ["ttFilter", "planSubject"].forEach(function (id) {
+      var sel = $(id);
+      if (!sel) return;
+      DATA.subjects.forEach(function (s) {
+        var o = document.createElement("option"); o.value = s.id; o.textContent = s.name; sel.appendChild(o);
+      });
+    });
+    var ex = $("excludedList");
+    if (ex) ex.innerHTML = DATA.excludedFromGuide.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("");
+  }
 
   /* ---------- Home: hero ---------- */
   function renderHero() {
+    if (!$("heroStats")) return;
     var exams = allExams();
     $("studyLeave").innerHTML = "Study leave: <strong>" + esc(DATA.examSeries.studyLeave) + "</strong>.";
     $("heroStats").innerHTML =
@@ -58,26 +105,19 @@
       stat(exams.length, "exam papers<br>6–18 Jan 2027") +
       stat(overallProgress().total, "topic checklist<br>items to flag R/A/G");
     function stat(n, label) { return '<div class="stat"><strong>' + n + '</strong><span>' + label + '</span></div>'; }
-
-    var ttFilter = $("ttFilter");
-    DATA.subjects.forEach(function (s) {
-      var o = document.createElement("option"); o.value = s.id; o.textContent = s.name; ttFilter.appendChild(o);
-      var p = document.createElement("option"); p.value = s.id; p.textContent = s.name; $("planSubject").appendChild(p);
-    });
-    $("excludedList").innerHTML = DATA.excludedFromGuide.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("");
   }
 
   function renderCountdown() {
+    if (!$("nextExamBox")) return;
     var exams = allExams();
     var now = new Date();
     var next = exams.find(function (e) { return examDateTime(e) > now; }) || exams[exams.length - 1];
-    var s = subjectById(next.subjectId);
     var isPast = examDateTime(next) <= now;
     $("nextExamBox").innerHTML =
       "<h2>" + esc(next.subjectName) + "</h2>" +
       "<p class=\"next-meta\">" + esc(next.paper) + "<br><strong>" + esc(next.dateLabel) + " · " + esc(next.time) + "</strong> · " + esc(next.durationLabel) +
       "<br>" + esc(next.room) + "</p>" +
-      '<p><a href="#/subject/' + esc(s.id) + '">Open ' + esc(s.name) + " revision →</a></p>";
+      '<p><a href="' + subjectUrl(next.subjectId) + '">Open ' + esc(next.subjectName) + " revision →</a></p>";
     var target = examDateTime(next);
     function tick() {
       var diff = target - new Date();
@@ -95,6 +135,7 @@
     renderOverall();
   }
   function renderOverall() {
+    if (!$("overallPct")) return;
     var o = overallProgress();
     $("overallPct").textContent = o.pct + "%";
     $("overallBar").style.width = o.pct + "%";
@@ -102,13 +143,15 @@
     $("overallCounts").textContent = o.done + " of " + o.total + " topics ticked off — saved on this device only.";
   }
 
-  /* ---------- Timetable ---------- */
+  /* ---------- Timetable page ---------- */
   function renderTimetable(filterId) {
+    var wrap = $("timetableList");
+    if (!wrap) return;
     var exams = allExams().filter(function (e) { return !filterId || e.subjectId === filterId; });
     var byDay = {};
     exams.forEach(function (e) { (byDay[e.date] = byDay[e.date] || []).push(e); });
     var now = new Date();
-    $("timetableList").innerHTML = Object.keys(byDay).sort().map(function (date) {
+    wrap.innerHTML = Object.keys(byDay).sort().map(function (date) {
       var dayExams = byDay[date];
       var label = dayExams[0].dateLabel;
       var d = daysUntilExam(dayExams[0]);
@@ -118,7 +161,7 @@
         : '<span class="countdown-chip">in ' + d + ' days</span>';
       var rows = dayExams.map(function (e) {
         var past = examDateTime(e) < now;
-        return '<a class="exam-row' + (past ? " past" : "") + '" href="#/subject/' + esc(e.subjectId) + '" aria-label="' + esc(e.subjectName + " " + e.paper) + '">' +
+        return '<a class="exam-row' + (past ? " past" : "") + '" href="' + subjectUrl(e.subjectId) + '" aria-label="' + esc(e.subjectName + " " + e.paper) + '">' +
           '<div class="exam-time"><strong>' + esc(e.time) + '</strong><span>' + fmtDuration(e.durationMins) + '</span></div>' +
           '<div class="exam-main"><strong>' + esc(e.subjectName) + '</strong><span class="paper">' + esc(e.paper) + ' · ' + esc(e.durationLabel) + '</span></div>' +
           '<div class="exam-badges">' +
@@ -129,18 +172,20 @@
     }).join("") || '<p class="empty-note">No exams for this filter.</p>';
   }
 
-  /* ---------- Subjects grid ---------- */
+  /* ---------- Subjects grid (home + subjects page) ---------- */
   function renderSubjects(query) {
+    var grid = $("subjectGrid");
+    if (!grid) return;
     var q = (query || "").toLowerCase();
     var list = DATA.subjects.filter(function (s) {
       return !q || (s.name + " " + s.short).toLowerCase().indexOf(q) !== -1;
     });
-    $("subjectGrid").innerHTML = list.map(function (s) {
+    grid.innerHTML = list.map(function (s) {
       var p = subjectProgress(s);
       var nextExam = s.exams.slice().sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); })
         .find(function (e) { return examDateTime(e) >= new Date(); }) || s.exams[s.exams.length - 1];
       var pct = p.total ? Math.round(p.done / p.total * 100) : 0;
-      return '<a class="subject-card" href="#/subject/' + esc(s.id) + '" style="--sc:' + esc(s.color) + '">' +
+      return '<a class="subject-card" href="' + subjectUrl(s.id) + '" style="--sc:' + esc(s.color) + '">' +
         '<div class="avatar" aria-hidden="true">' + esc(s.initials) + "</div>" +
         "<h3>" + esc(s.name) + "</h3>" +
         '<p class="nextline">' + s.exams.length + (s.exams.length === 1 ? " paper" : " papers") + "<br>Next: " + esc(nextExam.dateLabel) + " · " + esc(nextExam.time) + "</p>" +
@@ -151,7 +196,7 @@
     }).join("") || '<p class="empty-note">No subjects match that search.</p>';
   }
 
-  /* ---------- Planner ---------- */
+  /* ---------- Planner page ---------- */
   function pickSuggestion(subjectId) {
     var subjects = subjectId ? [subjectById(subjectId)] : DATA.subjects.slice();
     subjects = subjects.filter(Boolean).sort(function (a, b) {
@@ -159,7 +204,6 @@
       var be = b.exams.slice().sort(function (x, y) { return (x.date + x.time).localeCompare(y.date + y.time); })[0];
       return (ae.date + ae.time).localeCompare(be.date + be.time);
     });
-    // earliest exam first; within a subject: Red, then Amber, then unchecked, then Green
     for (var si = 0; si < subjects.length; si++) {
       var s = subjects[si], topics = flatTopics(s);
       var order = ["R", "A", null, "G"];
@@ -175,9 +219,10 @@
     return null;
   }
   function renderSuggestion() {
-    var sid = $("planSubject").value || "";
-    var sug = pickSuggestion(sid);
     var box = $("suggestionBox");
+    if (!box) return;
+    var sid = $("planSubject") ? $("planSubject").value || "" : "";
+    var sug = pickSuggestion(sid);
     if (!sug) {
       box.innerHTML = "<h3>All topics ticked off 🎉</h3><p>Every checklist item in scope is done. Revisit Red/Amber topics, do timed past papers, or reset flags on a subject page if your confidence changed.</p>";
       return;
@@ -190,7 +235,7 @@
       "<p><strong>" + esc(sug.subject.name) + "</strong> · exam " + esc(sug.exam.dateLabel) + " " + esc(sug.exam.time) + " (" + esc(sug.exam.paper) + ") · " + flagLabel + "</p>" +
       "<p>20 min focused work → 5–10 min break. Test yourself from memory before re-reading (blurting), then check.</p>" +
       '<button class="btn btn-primary" id="addBlockBtn" type="button">Add to today\u2019s plan</button> ' +
-      '<a class="btn btn-ghost-dark" href="#/subject/' + esc(sug.subject.id) + '">Open subject page</a>';
+      '<a class="btn btn-ghost-dark" href="' + subjectUrl(sug.subject.id) + '">Open subject page</a>';
     var btn = $("addBlockBtn");
     if (btn) btn.addEventListener("click", function () {
       state.plan.push({ subjectId: sug.subject.id, topic: sug.topic, at: new Date().toISOString() });
@@ -199,6 +244,7 @@
   }
   function renderPlan() {
     var el = $("todayPlan");
+    if (!el) return;
     if (!state.plan.length) { el.innerHTML = '<li class="empty-note">Nothing yet — add a suggested block above.</li>'; return; }
     el.innerHTML = state.plan.map(function (p, i) {
       var s = subjectById(p.subjectId);
@@ -210,10 +256,11 @@
     });
   }
 
-  /* ---------- Exam day / strategies / contacts ---------- */
-  function listHtml(items) { return "<ul>" + items.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>"; }
-  function renderGeneral() {
-    var g = DATA.general, ed = g.examDay;
+  /* ---------- Exam day / strategies / contacts pages ---------- */
+  function renderExamDay() {
+    var grid = $("examDayGrid");
+    if (!grid) return;
+    var ed = DATA.general.examDay;
     var cards = [
       { t: "Signing in & out", items: ed.signIn },
       { t: "Venues & session times", items: ed.venues },
@@ -222,38 +269,46 @@
       { t: "During the exam", items: ed.during },
       { t: "Illness & lateness", items: ed.illness },
     ];
-    $("examDayGrid").innerHTML = cards.map(function (c) {
+    grid.innerHTML = cards.map(function (c) {
       return '<article class="info-card"><h3>' + esc(c.t) + '</h3><div' + (c.cls ? ' class="' + c.cls + '"' : "") + '>' + listHtml(c.items) + "</div></article>";
     }).join("") + '<article class="info-card"><h3>⚠ Malpractice (unfair practice)</h3><div class="warn">' + listHtml(ed.malpractice) + "</div></article>";
-
+  }
+  function renderStrategies() {
+    if (!$("planningBox")) return;
+    var g = DATA.general;
     $("planningBox").innerHTML = "<h3>Planning your revision (guide p.6)</h3><ul>" + g.planning.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>";
     $("strategyGrid").innerHTML = g.strategies.map(function (s) {
       return '<article class="info-card"><h3>' + esc(s.heading) + "</h3>" + listHtml(s.items) + "</article>";
     }).join("");
     $("topTips").innerHTML = g.topTips.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("");
-    $("contactsGrid").innerHTML = g.contacts.map(function (c) {
+  }
+  function renderContacts() {
+    if (!$("contactsGrid")) return;
+    $("contactsGrid").innerHTML = DATA.general.contacts.map(function (c) {
       return '<div class="contact-card"><span>' + esc(c.label) + "</span><strong>" + esc(c.value) + "</strong></div>";
     }).join("");
-    $("welcomeQuote").textContent = g.welcome;
+    $("welcomeQuote").textContent = DATA.general.welcome;
   }
 
-  /* ---------- Subject detail ---------- */
-  function renderSubject(id) {
+  /* ---------- Subject page ---------- */
+  function renderSubjectPage() {
+    var hero = $("subjectHero");
+    if (!hero) return;
+    var id = new URLSearchParams(window.location.search).get("subject") || "";
     var s = subjectById(id);
-    if (!s) { showHome(); return; }
-    showSubject();
+    if (!s) { window.location.replace("subjects.html"); return; }
     var p = subjectProgress(s);
     var pct = p.total ? Math.round(p.done / p.total * 100) : 0;
 
-    $("subjectHero").style.setProperty("--sc", s.color);
-    $("subjectHero").innerHTML =
-      '<p class="eyebrow">' + esc(s.board) + "</p>" +
+    hero.style.setProperty("--sc", s.color);
+    hero.innerHTML =
+      '<div class="wrap"><p class="eyebrow">' + esc(s.board) + "</p>" +
       "<h1>" + esc(s.name) + "</h1>" +
       (s.tierNote ? '<p class="board">' + esc(s.tierNote) + "</p>" : "") +
       '<div class="hero-exam-chips">' + s.exams.map(function (e) {
         return '<span class="badge">' + esc(e.dateLabel) + " · " + esc(e.time) + " · " + esc(e.durationLabel) + "</span>" +
           '<span class="badge">' + esc(e.room) + "</span>";
-      }).join("") + '<span class="badge">' + p.done + "/" + p.total + " topics · " + pct + "%</span></div>";
+      }).join("") + '<span class="badge" id="subjectProgressChip">' + p.done + "/" + p.total + " topics · " + pct + "%</span></div></div>";
 
     var examsHtml = '<div class="panel"><h2>Exams</h2><p class="panel-note">' + esc(s.board) + "</p>" +
       (s.paperNotes.length ? "<ul>" + s.paperNotes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>" : "") +
@@ -304,7 +359,7 @@
         if (cb.checked) state.done[k] = true; else delete state.done[k];
         save();
         var row = cb.closest(".topic-row"); if (row) row.classList.toggle("done", cb.checked);
-        refreshProgressBits(s);
+        refreshSubjectChip(s);
       });
     });
     $("subjectDetail").querySelectorAll("[data-rag]").forEach(function (b) {
@@ -315,74 +370,42 @@
         b.closest(".rag-btns").querySelectorAll("button").forEach(function (x) {
           x.setAttribute("aria-pressed", state.rag[k] === x.getAttribute("data-rag") ? "true" : "false");
         });
-        refreshProgressBits(s);
+        refreshSubjectChip(s);
       });
     });
     document.title = s.name + " — U5 Mocks Revision";
   }
-  function refreshProgressBits(subject) {
-    renderOverall(); renderSubjects($("subjectSearch") ? $("subjectSearch").value : "");
-    if (subject) {
-      var p = subjectProgress(subject);
-      var pct = p.total ? Math.round(p.done / p.total * 100) : 0;
-      var chip = $("subjectHero").querySelector(".hero-exam-chips .badge:last-child");
-      if (chip) chip.textContent = p.done + "/" + p.total + " topics · " + pct + "%";
-    }
+  function refreshSubjectChip(subject) {
+    var chip = $("subjectProgressChip");
+    if (!chip) return;
+    var p = subjectProgress(subject);
+    var pct = p.total ? Math.round(p.done / p.total * 100) : 0;
+    chip.textContent = p.done + "/" + p.total + " topics · " + pct + "%";
   }
 
-  /* ---------- Routing ---------- */
-  function showHome(anchor) {
-    $("homeView").hidden = false; $("subjectView").hidden = true;
-    document.title = "U5 Mocks Revision | Jan 2027";
-    if (anchor) {
-      var el = document.getElementById(anchor);
-      if (el) el.scrollIntoView({ behavior: "smooth" });
-    }
-  }
-  function showSubject() { $("homeView").hidden = true; $("subjectView").hidden = false; window.scrollTo({ top: 0 }); }
-  function route() {
-    var hash = location.hash || "";
-    var m = hash.match(/^#\/subject\/(.+)$/);
-    if (m) { renderSubject(decodeURIComponent(m[1])); return; }
-    if (hash.length > 1 && hash[0] === "#" && hash.indexOf("/") === -1) { showHome(hash.slice(1)); return; }
-    showHome();
-    if (hash === "#/" || hash === "") window.scrollTo({ top: 0 });
-  }
-  window.addEventListener("hashchange", route);
-
-  /* ---------- Theme (dark by default; toggle saved on this device) ---------- */
-  function initTheme() {
-    var btn = $("themeToggle");
-    if (!btn) return;
-    function sync() {
-      var dark = document.documentElement.getAttribute("data-theme") !== "light";
-      btn.textContent = dark ? "\u2600 Light" : "\u263E Dark";
-      btn.setAttribute("aria-pressed", dark ? "true" : "false");
-      btn.title = dark ? "Switch to light theme" : "Switch to dark theme";
-    }
-    sync();
-    btn.addEventListener("click", function () {
-      var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
-      document.documentElement.setAttribute("data-theme", next);
-      try { localStorage.setItem("u5-theme", next); } catch (e) {}
-      sync();
-    });
-  }
-
-  /* ---------- Wire up ---------- */
+  /* ---------- Wire up (per page, guarded) ---------- */
+  initNav();
   initTheme();
+  populateSelects();
   renderHero();
-  renderGeneral();
+  renderCountdown();
   renderTimetable("");
   renderSubjects("");
-  renderCountdown();
-  renderPlan();
   renderSuggestion();
+  renderPlan();
+  renderExamDay();
+  renderStrategies();
+  renderContacts();
+  renderSubjectPage();
 
-  $("ttFilter").addEventListener("change", function () { renderTimetable(this.value); });
-  $("subjectSearch").addEventListener("input", function () { renderSubjects(this.value); });
-  $("suggestBtn").addEventListener("click", renderSuggestion);
-  $("clearPlanBtn").addEventListener("click", function () { state.plan = []; save(); renderPlan(); });
-  $("printBtn").addEventListener("click", function () { window.print(); });
-  route();
+  var ttFilter = $("ttFilter");
+  if (ttFilter) ttFilter.addEventListener("change", function () { renderTimetable(this.value); });
+  var search = $("subjectSearch");
+  if (search) search.addEventListener("input", function () { renderSubjects(this.value); });
+  var suggestBtn = $("suggestBtn");
+  if (suggestBtn) suggestBtn.addEventListener("click", renderSuggestion);
+  var clearBtn = $("clearPlanBtn");
+  if (clearBtn) clearBtn.addEventListener("click", function () { state.plan = []; save(); renderPlan(); });
+  var printBtn = $("printBtn");
+  if (printBtn) printBtn.addEventListener("click", function () { window.print(); });
 })();

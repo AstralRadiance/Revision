@@ -17,9 +17,16 @@ Files:
 
 | File | Purpose |
 |---|---|
-| `index.html` | Page shell: home (hero/countdown, timetable, subjects, planner, exam day, strategies, contacts) + subject view |
+| `index.html` | Home page: hero/countdown, subjects at a glance, quick links |
+| `timetable.html` | Exam timetable (18 papers, filterable by subject) |
+| `subjects.html` | Subject list (11 subjects, searchable) |
+| `subject.html?subject=<id>` | One page template for each subject: exams, topic checklist, resources, tips, mistakes |
+| `planner.html` | Next-block revision planner + today's plan |
+| `exam-day.html` | Before-and-during exam guidance |
+| `strategies.html` | Planning & revision strategies + top tips |
+| `contacts.html` | Who to contact + welcome message |
 | `data.js` | All content — subjects, exams, topics, resources, tips, mistakes, general guide info |
-| `app.js` | Rendering, hash routing (`#/subject/<id>`), countdown, RAG/tick progress, next-block planner |
+| `app.js` | Rendering per page, countdown, RAG/tick progress, next-block planner, nav active state |
 | `styles.css` | Styling (print styles included) |
 
 ## Subjects included
@@ -80,8 +87,8 @@ numbers are cited in section headings for back-referencing.
 ## Live site & theme
 
 Published with GitHub Pages at
-<https://astralradiance.github.io/Revision/> (Pages source: this branch,
-path `/`).
+<https://astralradiance.github.io/Revision/> (Pages: deploy from a branch,
+root folder). Each top-menu tab is a separate page (see file list above).
 
 The site is **dark by default** for comfortable low-light revision, with a
 **Light/Dark toggle** in the top bar. The choice is remembered on the

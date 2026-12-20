@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<script>/* Dark by default, before first paint; stored choice wins. */(function(){try{var t=localStorage.getItem("u5-theme");if(t!=="light"&&t!=="dark")t="dark";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+<title>Subjects — U5 Mocks Revision</title>
+<meta name="description" content="Eleven subjects in exam order, each with topics, resources, tips and common mistakes from the revision guide.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316273a'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' fill='%23f2c14e' text-anchor='middle'%3EU5%3C/text%3E%3C/svg%3E">
+</head>
+<body data-page="subjects">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="index.html" aria-label="U5 Mocks home">
+      <span class="brand-mark" aria-hidden="true">U5</span>
+      <span>
+        <strong>Upper 5 Mocks</strong>
+        <small>Revision Guide 2027</small>
+      </span>
+    </a>
+    <nav class="topnav" aria-label="Main">
+      <a href="index.html" data-nav="home">Home</a>
+      <a href="timetable.html" data-nav="timetable">Timetable</a>
+      <a href="subjects.html" data-nav="subjects">Subjects</a>
+      <a href="planner.html" data-nav="planner">Planner</a>
+      <a href="exam-day.html" data-nav="exam-day">Exam day</a>
+      <a href="strategies.html" data-nav="strategies">Strategies</a>
+      <a href="contacts.html" data-nav="contacts">Contacts</a>
+    </nav>
+    <button id="themeToggle" class="btn btn-ghost" type="button" aria-pressed="true" title="Switch to light theme">☀ Light</button>
+    <button id="printBtn" class="btn btn-ghost" type="button">Print / save</button>
+  </div>
+</header>
+<main id="main">
+  <section class="wrap section" id="subjects">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">From the revision guide</p>
+        <h2>Subjects — 11, in exam order</h2>
+        <p>Board, papers, topic checklists, resources, tips and common mistakes for each subject. Tick topics and set Red / Amber / Green — saved on this device only.</p>
+      </div>
+      <label class="filter-label">Search
+        <input id="subjectSearch" type="search" placeholder="e.g. chem, maths, German…" autocomplete="off">
+      </label>
+    </div>
+    <div id="subjectGrid" class="subject-grid"></div>
+    <details class="not-included">
+      <summary>What was left out — and why</summary>
+      <p>The guide covers 22 subjects. This site includes 11 subjects (18 January papers). The other guide subjects are not included here (names only, for audit):</p>
+      <ul id="excludedList"></ul>
+      <p>General guide content that applies to everyone (exam-day rules, planning, strategies, contacts) is on its own pages via the top menu.</p>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <p><strong>U5 Mocks Revision 2027</strong></p>
+    <p>Built from the <em>U5 Mocks Revision Guide 2027</em>. Topics, tips and mistakes are the guide's, organised &mdash; not new content. Progress (ticks &amp; RAG flags) is stored only in this browser (localStorage); nothing is uploaded.</p>
+    <p class="fineprint">Check the issued exam timetable for any venue changes, and ask your subject teacher if anything here disagrees with class guidance.</p>
+  </div>
+</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
