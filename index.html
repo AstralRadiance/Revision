@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<script>/* Dark by default, before first paint; stored choice wins. */(function(){try{var t=localStorage.getItem("u5-theme");if(t!=="light"&&t!=="dark")t="dark";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+<title>U5 Mocks Revision | Jan 2027</title>
+<meta name="description" content="U5 mock exam revision site: 11 subjects (18 papers), January 2027, with topics, resources, tips and exam-day guidance from the revision guide.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316273a'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' fill='%23f2c14e' text-anchor='middle'%3EU5%3C/text%3E%3C/svg%3E">
+</head>
+<body data-page="home">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="index.html" aria-label="U5 Mocks home">
+      <span class="brand-mark" aria-hidden="true">U5</span>
+      <span>
+        <strong>Upper 5 Mocks</strong>
+        <small>Revision Guide 2027</small>
+      </span>
+    </a>
+    <nav class="topnav" aria-label="Main">
+      <a href="index.html" data-nav="home">Home</a>
+      <a href="timetable.html" data-nav="timetable">Timetable</a>
+      <a href="subjects.html" data-nav="subjects">Subjects</a>
+      <a href="planner.html" data-nav="planner">Planner</a>
+      <a href="exam-day.html" data-nav="exam-day">Exam day</a>
+      <a href="strategies.html" data-nav="strategies">Strategies</a>
+      <a href="contacts.html" data-nav="contacts">Contacts</a>
+    </nav>
+    <button id="themeToggle" class="btn btn-ghost" type="button" aria-pressed="true" title="Switch to light theme">☀ Light</button>
+    <button id="printBtn" class="btn btn-ghost" type="button">Print / save</button>
+  </div>
+</header>
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <p class="eyebrow">Upper 5 · Mock exams · January 2027</p>
+        <h1>Your mocks, organised.<br><span>Only your subjects.</span></h1>
+        <p class="hero-note">This site organises the <em>U5 Mocks Revision Guide 2027</em> into <strong>11 subjects (18 papers)</strong> for the January 2027 mock exams. Dates, times and venues below follow the mock exam timetable in the guide (p.3).</p>
+        <div class="hero-stats" id="heroStats" aria-label="Summary counts"></div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="timetable.html">See the 18 exams</a>
+          <a class="btn btn-light" href="subjects.html">Browse the 11 subjects</a>
+        </div>
+        <p class="study-leave" id="studyLeave"></p>
+      </div>
+      <aside class="countdown-card" aria-label="Next exam countdown">
+        <p class="eyebrow eyebrow-dark">Next exam</p>
+        <div id="nextExamBox"></div>
+        <div class="count-grid" role="timer" aria-label="Countdown">
+          <div><strong id="cdD">–</strong><span>days</span></div>
+          <div><strong id="cdH">–</strong><span>hours</span></div>
+          <div><strong id="cdM">–</strong><span>mins</span></div>
+          <div><strong id="cdS">–</strong><span>secs</span></div>
+        </div>
+        <p class="cd-note" id="cdNote"></p>
+        <div class="overall">
+          <div class="overall-head"><span>Topics ticked off</span><strong id="overallPct">0%</strong></div>
+          <div class="bar" role="progressbar" aria-label="Overall topic progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overallBarWrap"><span id="overallBar"></span></div>
+          <p id="overallCounts"></p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="wrap section" id="subjects">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">From the revision guide</p>
+        <h2>Subjects at a glance — 11, in exam order</h2>
+        <p>Board, papers, topic checklists, resources, tips and common mistakes. Open a subject for its full page. Tick topics and set Red / Amber / Green — saved on this device only.</p>
+      </div>
+      <p><a class="btn btn-ghost-dark" href="subjects.html">All subjects →</a></p>
+    </div>
+    <div id="subjectGrid" class="subject-grid"></div>
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Start here</p>
+        <h2>Three pages to use first</h2>
+      </div>
+    </div>
+    <div class="info-grid">
+      <article class="info-card"><h3>🗓 Timetable</h3><p>All 18 January papers by day, with times and venues — filterable by subject.</p><p><a class="btn btn-primary" href="timetable.html">Open timetable</a></p></article>
+      <article class="info-card"><h3>⏱ Planner</h3><p>20-minute revision blocks from your Red/Amber flags and exam order, per the guide's planning method.</p><p><a class="btn btn-primary" href="planner.html">Plan revision</a></p></article>
+      <article class="info-card"><h3>🎒 Exam day</h3><p>Sign-in, what to bring, what is not allowed, and rules during the exam — all in one place.</p><p><a class="btn btn-primary" href="exam-day.html">Exam day guide</a></p></article>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <p><strong>U5 Mocks Revision 2027</strong></p>
+    <p>Built from the <em>U5 Mocks Revision Guide 2027</em>. Topics, tips and mistakes are the guide's, organised &mdash; not new content. Progress (ticks &amp; RAG flags) is stored only in this browser (localStorage); nothing is uploaded.</p>
+    <p class="fineprint">Check the issued exam timetable for any venue changes, and ask your subject teacher if anything here disagrees with class guidance.</p>
+  </div>
+</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
