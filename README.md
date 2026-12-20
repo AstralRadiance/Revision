@@ -76,3 +76,13 @@ numbers are cited in section headings for back-referencing.
   building a 20-minute-block plan.
 - Progress/plan persist in `localStorage` only — nothing is uploaded; no
   account or backend needed.
+
+## Live site & theme
+
+Published with GitHub Pages at
+<https://astralradiance.github.io/Revision/> (Pages source: this branch,
+path `/`).
+
+The site is **dark by default** for comfortable low-light revision, with a
+**Light/Dark toggle** in the top bar. The choice is remembered on the
+device; printing always uses a light background.

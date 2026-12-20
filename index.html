@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<script>/* Dark by default, before first paint; stored choice wins. */(function(){try{var t=localStorage.getItem("u5-theme");if(t!=="light"&&t!=="dark")t="dark";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
 <title>U5 Mocks Revision | Jan 2027</title>
 <meta name="description" content="U5 mock exam revision site: 11 subjects (18 papers), January 2027, with topics, resources, tips and exam-day guidance from the revision guide.">
 <link rel="stylesheet" href="styles.css">
@@ -26,6 +28,7 @@
       <a href="#exam-day">Exam day</a>
       <a href="#strategies">Strategies</a>
     </nav>
+    <button id="themeToggle" class="btn btn-ghost" type="button" aria-pressed="true" title="Switch to light theme">☀ Light</button>
     <button id="printBtn" class="btn btn-ghost" type="button">Print / save</button>
   </div>
 </header>

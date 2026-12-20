@@ -350,7 +350,27 @@
   }
   window.addEventListener("hashchange", route);
 
+  /* ---------- Theme (dark by default; toggle saved on this device) ---------- */
+  function initTheme() {
+    var btn = $("themeToggle");
+    if (!btn) return;
+    function sync() {
+      var dark = document.documentElement.getAttribute("data-theme") !== "light";
+      btn.textContent = dark ? "\u2600 Light" : "\u263E Dark";
+      btn.setAttribute("aria-pressed", dark ? "true" : "false");
+      btn.title = dark ? "Switch to light theme" : "Switch to dark theme";
+    }
+    sync();
+    btn.addEventListener("click", function () {
+      var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("u5-theme", next); } catch (e) {}
+      sync();
+    });
+  }
+
   /* ---------- Wire up ---------- */
+  initTheme();
   renderHero();
   renderGeneral();
   renderTimetable("");
