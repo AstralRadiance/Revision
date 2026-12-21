@@ -76,7 +76,9 @@ numbers are cited in section headings for back-referencing.
 - Live countdown to the next exam + overall progress.
 - Filterable timetable by subject.
 - Per-topic **tick-off + Red/Amber/Green** flags (the guide's planning
-  method), per-subject progress bars.
+  method) with a separate **↺ Revisit** button on finished topics that
+  un-ticks them (and clears the flag) so they return to the planner
+  rotation; per-subject progress bars.
 - **Focus timer** on the planner page: 20/5 (guide), 25/5, 50/10 and 1/1 test
   presets plus custom lengths, Start/Pause/Skip/Reset (including a
   "Start timer for this block" button inside the suggestion box), smooth
@@ -96,7 +98,7 @@ Published with GitHub Pages at
 <https://astralradiance.github.io/Revision/> (Pages: deploy from a branch,
 root folder). Each top-menu tab is a separate page (see file list above).
 
-Static assets are referenced with a version query (`?v=2` — bump it when
+Static assets are referenced with a version query (`?v=3` — bump it when
 `data.js`, `app.js` or `styles.css` change) so browsers do not serve a
 stale cached timetable after a correction.
 

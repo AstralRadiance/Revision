@@ -597,7 +597,7 @@
       }).join("") + "</div></div>";
 
     var idx = 0;
-    var topicsHtml = '<div class="panel"><h2>Topic checklist</h2><p class="panel-note">Tick when you can answer from memory. Flag <strong>R</strong> = Danger Zone, <strong>A</strong> = almost there, <strong>G</strong> = can do — tap again to clear. Saved on this device.</p>' +
+    var topicsHtml = '<div class="panel"><h2>Topic checklist</h2><p class="panel-note">Tick when you can answer from memory. Flag <strong>R</strong> = Danger Zone, <strong>A</strong> = almost there, <strong>G</strong> = can do — tap again to clear. Finished a topic? <strong>↺ Revisit</strong> un-ticks it and clears its flag so it comes back into your planner rotation. Saved on this device.</p>' +
       s.topicGroups.map(function (g) {
         var rows = g.items.map(function (t) {
           var myIdx = idx++; var k = topicKey(s.id, myIdx);
@@ -605,6 +605,7 @@
           return '<div class="topic-row' + (done ? " done" : "") + '" data-row="' + k + '">' +
             '<input type="checkbox" id="cb-' + esc(k.replace(":", "-")) + '" data-done="' + esc(k) + '"' + (done ? " checked" : "") + ' aria-label="Mark done: ' + esc(t) + '">' +
             '<label for="cb-' + esc(k.replace(":", "-")) + '">' + esc(t) + "</label>" +
+            '<button type="button" class="revisit-btn" data-revisit="' + esc(k) + '" title="Bring this finished topic back for revisiting" aria-label="Revisit: ' + esc(t) + '">\u21BA Revisit</button>' +
             '<span class="rag-btns" role="group" aria-label="Confidence for: ' + esc(t) + '">' +
               ["R", "A", "G"].map(function (f) {
                 return '<button type="button" data-rag="' + f + '" data-key="' + esc(k) + '" aria-pressed="' + (flag === f) + '" title="' + (f === "R" ? "Red — Danger Zone" : f === "A" ? "Amber — almost there" : "Green — can do") + '">' + f + "</button>";
@@ -658,6 +659,25 @@
           x.setAttribute("aria-pressed", state.rag[k] === x.getAttribute("data-rag") ? "true" : "false");
         });
         refreshSubjectChip(s);
+      });
+    });
+    $("subjectDetail").querySelectorAll("[data-revisit]").forEach(function (btn) {
+      btn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var k = btn.getAttribute("data-revisit");
+        var row = btn.closest(".topic-row");
+        var cb = row ? row.querySelector("[data-done]") : null;
+        delete state.done[k];
+        delete state.rag[k];
+        save();
+        if (row) row.querySelectorAll("[data-rag]").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+        if (cb && cb.checked) {
+          cb.checked = false;
+          cb.dispatchEvent(new Event("change", { bubbles: true }));
+        } else {
+          if (row) row.classList.remove("done");
+          refreshSubjectChip(s);
+        }
       });
     });
     document.title = s.name + " — U5 Mocks Revision";
