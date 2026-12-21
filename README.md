@@ -77,8 +77,10 @@ numbers are cited in section headings for back-referencing.
 - Filterable timetable by subject.
 - Per-topic **tick-off + Red/Amber/Green** flags (the guide's planning
   method) with a separate **↺ Revisit** button on finished topics that
-  un-ticks them (and clears the flag) so they return to the planner
-  rotation; per-subject progress bars.
+  marks them as needing another pass — the topic stays ticked off (and
+  keeps its R/A/G flag), the mark can be tapped again to clear it once
+  revisited, and marked topics return to the front of the planner
+  rotation; per-subject progress bars and a "to revisit" count.
 - **Focus timer** on the planner page: 20/5 (guide), 25/5, 50/10 and 1/1 test
   presets plus custom lengths, Start/Pause/Skip/Reset (including a
   "Start timer for this block" button inside the suggestion box), smooth
@@ -86,9 +88,9 @@ numbers are cited in section headings for back-referencing.
   switching, cycle counter, optional end-of-phase beep, and resume after
   reload (state kept in `localStorage`). Exam-day and strategies pages use
   dense layouts so their content sits in view together.
-- "Suggest a block" planner: picks the earliest unfinished topic
-  (Red → Amber → unflagged → Green) from the subject with the soonest exam,
-  building a 20-minute-block plan.
+- "Suggest a block" planner: picks the earliest topic (↺ marked-to-revisit
+  topics first, then unfinished Red → Amber → unflagged → Green) from the
+  subject with the soonest exam, building a 20-minute-block plan.
 - Progress/plan persist in `localStorage` only — nothing is uploaded; no
   account or backend needed.
 
@@ -98,7 +100,7 @@ Published with GitHub Pages at
 <https://astralradiance.github.io/Revision/> (Pages: deploy from a branch,
 root folder). Each top-menu tab is a separate page (see file list above).
 
-Static assets are referenced with a version query (`?v=3` — bump it when
+Static assets are referenced with a version query (`?v=4` — bump it when
 `data.js`, `app.js` or `styles.css` change) so browsers do not serve a
 stale cached timetable after a correction.
 

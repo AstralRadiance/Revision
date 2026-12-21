@@ -7,8 +7,9 @@
   "use strict";
   var DATA = window.REVISION_DATA;
   var LS_KEY = "u5-revision-v1";
-  var state = { done: {}, rag: {}, plan: [] };
+  var state = { done: {}, rag: {}, revisit: {}, plan: [] };
   try { var saved = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); if (saved && typeof saved === "object") state = Object.assign(state, saved); } catch (e) {}
+  if (!state.revisit || typeof state.revisit !== "object") state.revisit = {};
   function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -34,13 +35,14 @@
   }
   function topicKey(subjectId, idx) { return subjectId + ":" + idx; }
   function subjectProgress(subject) {
-    var total = flatTopics(subject).length, done = 0, rag = { R: 0, A: 0, G: 0 };
+    var total = flatTopics(subject).length, done = 0, revisit = 0, rag = { R: 0, A: 0, G: 0 };
     for (var i = 0; i < total; i++) {
       var k = topicKey(subject.id, i);
       if (state.done[k]) done++;
+      if (state.done[k] && state.revisit[k]) revisit++;
       if (state.rag[k]) rag[state.rag[k]]++;
     }
-    return { total: total, done: done, rag: rag };
+    return { total: total, done: done, revisit: revisit, rag: rag };
   }
   function overallProgress() {
     var total = 0, done = 0;
@@ -191,7 +193,7 @@
         '<div class="avatar" aria-hidden="true">' + esc(s.initials) + "</div>" +
         "<h3>" + esc(s.name) + "</h3>" +
         '<p class="nextline">' + s.exams.length + (s.exams.length === 1 ? " paper" : " papers") + "<br>Next: " + esc(nextExam.dateLabel) + " · " + esc(nextExam.time) + "</p>" +
-        '<div class="meta-row"><span>' + p.done + "/" + p.total + " topics · " + pct + '%</span>' +
+        '<div class="meta-row"><span>' + p.done + "/" + p.total + " topics · " + pct + '%' + (p.revisit ? ' · <span class="revisit-summary">↺ ' + p.revisit + ' to revisit</span>' : '') + '</span>' +
         '<span class="rag-summary"><span class="r">R ' + p.rag.R + '</span><span class="a">A ' + p.rag.A + '</span><span class="g">G ' + p.rag.G + "</span></span></div>" +
         '<div class="bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + pct + '%"></span></div>' +
         "</a>";
@@ -208,13 +210,17 @@
     });
     for (var si = 0; si < subjects.length; si++) {
       var s = subjects[si], topics = flatTopics(s);
-      var order = ["R", "A", null, "G"];
+      var order = ["REVISIT", "R", "A", null, "G"];
       for (var oi = 0; oi < order.length; oi++) {
         for (var i = 0; i < topics.length; i++) {
           var k = topicKey(s.id, i);
+          if (order[oi] === "REVISIT") {
+            if (state.done[k] && state.revisit[k]) return { subject: s, topic: topics[i], index: i, revisit: true, exam: s.exams.slice().sort(function (x, y) { return (x.date + x.time).localeCompare(y.date + y.time); }).find(function (e) { return examDateTime(e) >= new Date(); }) || s.exams[0] };
+            continue;
+          }
           if (state.done[k]) continue;
           var flag = state.rag[k] || null;
-          if (flag === order[oi]) return { subject: s, topic: topics[i], index: i, exam: s.exams.slice().sort(function (x, y) { return (x.date + x.time).localeCompare(y.date + y.time); }).find(function (e) { return examDateTime(e) >= new Date(); }) || s.exams[0] };
+          if (flag === order[oi]) return { subject: s, topic: topics[i], index: i, revisit: false, exam: s.exams.slice().sort(function (x, y) { return (x.date + x.time).localeCompare(y.date + y.time); }).find(function (e) { return examDateTime(e) >= new Date(); }) || s.exams[0] };
         }
       }
     }
@@ -228,14 +234,14 @@
     var sug = pickSuggestion(sid);
     currentSuggestion = sug;
     if (!sug) {
-      box.innerHTML = "<h3>All topics ticked off 🎉</h3><p>Every checklist item in scope is done. Revisit Red/Amber topics, do timed past papers, or reset flags on a subject page if your confidence changed.</p>";
+      box.innerHTML = "<h3>All topics ticked off 🎉</h3><p>Every checklist item in scope is done and nothing is marked to revisit. Mark finished topics with <strong>↺ Revisit</strong> on a subject page if they still feel shaky, do timed past papers, or reset flags if your confidence changed.</p>";
       if (typeof updateTimerTopicPreview === "function") updateTimerTopicPreview();
       return;
     }
     var flag = state.rag[topicKey(sug.subject.id, sug.index)];
-    var flagLabel = flag === "R" ? "Red — Danger Zone: spend your 80% here." : flag === "A" ? "Amber — almost there." : flag === "G" ? "Green — quick confidence check." : "Not flagged yet — flag it R/A/G on the subject page after this block.";
+    var flagLabel = sug.revisit ? "↺ Marked to revisit — covered once already, so test it from memory first, then fill the gaps." : flag === "R" ? "Red — Danger Zone: spend your 80% here." : flag === "A" ? "Amber — almost there." : flag === "G" ? "Green — quick confidence check." : "Not flagged yet — flag it R/A/G on the subject page after this block.";
     box.innerHTML =
-      "<p class=\"eyebrow\" style=\"color:var(--amber-d)\">Suggested block</p>" +
+      "<p class=\"eyebrow\" style=\"color:var(--amber-d)\">" + (sug.revisit ? "↺ Marked to revisit" : "Suggested block") + "</p>" +
       "<h3>" + esc(sug.topic) + "</h3>" +
       "<p><strong>" + esc(sug.subject.name) + "</strong> · exam " + esc(sug.exam.dateLabel) + " " + esc(sug.exam.time) + " (" + esc(sug.exam.paper) + ") · " + flagLabel + "</p>" +
       "<p>Work through it for one focus block (20 min by default), then take the break. Test yourself from memory before re-reading (blurting), then check — then press Start on the timer below.</p>" +
@@ -586,7 +592,7 @@
       '<div class="hero-exam-chips">' + s.exams.map(function (e) {
         return '<span class="badge">' + esc(e.dateLabel) + " · " + esc(e.time) + " · " + esc(e.durationLabel) + "</span>" +
           '<span class="badge">' + esc(e.room) + "</span>";
-      }).join("") + '<span class="badge" id="subjectProgressChip">' + p.done + "/" + p.total + " topics · " + pct + "%</span></div></div>";
+      }).join("") + '<span class="badge" id="subjectProgressChip">' + p.done + "/" + p.total + " topics · " + pct + "%" + (p.revisit ? " · ↺ " + p.revisit + " to revisit" : "") + "</span></div></div>";
 
     var examsHtml = '<div class="panel"><h2>Exams</h2><p class="panel-note">' + esc(s.board) + "</p>" +
       (s.paperNotes.length ? "<ul>" + s.paperNotes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>" : "") +
@@ -597,15 +603,15 @@
       }).join("") + "</div></div>";
 
     var idx = 0;
-    var topicsHtml = '<div class="panel"><h2>Topic checklist</h2><p class="panel-note">Tick when you can answer from memory. Flag <strong>R</strong> = Danger Zone, <strong>A</strong> = almost there, <strong>G</strong> = can do — tap again to clear. Finished a topic? <strong>↺ Revisit</strong> un-ticks it and clears its flag so it comes back into your planner rotation. Saved on this device.</p>' +
+    var topicsHtml = '<div class="panel"><h2>Topic checklist</h2><p class="panel-note">Tick when you can answer from memory. Flag <strong>R</strong> = Danger Zone, <strong>A</strong> = almost there, <strong>G</strong> = can do — tap again to clear. Finished a topic but it still feels shaky? Tap <strong>↺ Revisit</strong> to mark it — it stays ticked off, and marked topics come back into your planner rotation. Tap it again once you’ve revisited it to clear the mark. Saved on this device.</p>' +
       s.topicGroups.map(function (g) {
         var rows = g.items.map(function (t) {
           var myIdx = idx++; var k = topicKey(s.id, myIdx);
-          var done = !!state.done[k], flag = state.rag[k] || "";
-          return '<div class="topic-row' + (done ? " done" : "") + '" data-row="' + k + '">' +
+          var done = !!state.done[k], flag = state.rag[k] || "", needsRevisit = !!(done && state.revisit[k]);
+          return '<div class="topic-row' + (done ? " done" : "") + (needsRevisit ? " needs-revisit" : "") + '" data-row="' + k + '">' +
             '<input type="checkbox" id="cb-' + esc(k.replace(":", "-")) + '" data-done="' + esc(k) + '"' + (done ? " checked" : "") + ' aria-label="Mark done: ' + esc(t) + '">' +
             '<label for="cb-' + esc(k.replace(":", "-")) + '">' + esc(t) + "</label>" +
-            '<button type="button" class="revisit-btn" data-revisit="' + esc(k) + '" title="Bring this finished topic back for revisiting" aria-label="Revisit: ' + esc(t) + '">\u21BA Revisit</button>' +
+            '<button type="button" class="revisit-btn' + (needsRevisit ? " marked" : "") + '" data-revisit="' + esc(k) + '" aria-pressed="' + needsRevisit + '" title="' + (needsRevisit ? "Marked: needs revisiting — tap to clear the mark (topic stays ticked off)" : "Mark this finished topic as needing a revisit (it stays ticked off)") + '" aria-label="' + (needsRevisit ? "Clear revisit mark: " : "Mark for revisit: ") + esc(t) + '">' + (needsRevisit ? "\u21BA To revisit \u2713" : "\u21BA Revisit") + '</button>' +
             '<span class="rag-btns" role="group" aria-label="Confidence for: ' + esc(t) + '">' +
               ["R", "A", "G"].map(function (f) {
                 return '<button type="button" data-rag="' + f + '" data-key="' + esc(k) + '" aria-pressed="' + (flag === f) + '" title="' + (f === "R" ? "Red — Danger Zone" : f === "A" ? "Amber — almost there" : "Green — can do") + '">' + f + "</button>";
@@ -644,9 +650,24 @@
     $("subjectDetail").querySelectorAll("[data-done]").forEach(function (cb) {
       cb.addEventListener("change", function () {
         var k = cb.getAttribute("data-done");
-        if (cb.checked) state.done[k] = true; else delete state.done[k];
+        if (cb.checked) state.done[k] = true; else { delete state.done[k]; delete state.revisit[k]; }
         save();
-        var row = cb.closest(".topic-row"); if (row) row.classList.toggle("done", cb.checked);
+        var row = cb.closest(".topic-row");
+        if (row) {
+          row.classList.toggle("done", cb.checked);
+          if (!cb.checked) {
+            row.classList.remove("needs-revisit");
+            var rb = row.querySelector("[data-revisit]");
+            if (rb) {
+              var lbl = row.querySelector("label");
+              rb.classList.remove("marked");
+              rb.setAttribute("aria-pressed", "false");
+              rb.textContent = "\u21BA Revisit";
+              rb.title = "Mark this finished topic as needing a revisit (it stays ticked off)";
+              rb.setAttribute("aria-label", "Mark for revisit: " + (lbl ? lbl.textContent : ""));
+            }
+          }
+        }
         refreshSubjectChip(s);
       });
     });
@@ -666,18 +687,20 @@
         ev.stopPropagation();
         var k = btn.getAttribute("data-revisit");
         var row = btn.closest(".topic-row");
-        var cb = row ? row.querySelector("[data-done]") : null;
-        delete state.done[k];
-        delete state.rag[k];
+        // A revisit mark only makes sense on a topic you've already covered:
+        // it flags the topic for another pass without un-ticking it.
+        if (!state.done[k]) return;
+        if (state.revisit[k]) delete state.revisit[k]; else state.revisit[k] = true;
         save();
-        if (row) row.querySelectorAll("[data-rag]").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
-        if (cb && cb.checked) {
-          cb.checked = false;
-          cb.dispatchEvent(new Event("change", { bubbles: true }));
-        } else {
-          if (row) row.classList.remove("done");
-          refreshSubjectChip(s);
-        }
+        var marked = !!state.revisit[k];
+        if (row) row.classList.toggle("needs-revisit", marked);
+        btn.classList.toggle("marked", marked);
+        btn.setAttribute("aria-pressed", marked ? "true" : "false");
+        btn.textContent = marked ? "\u21BA To revisit \u2713" : "\u21BA Revisit";
+        btn.title = marked ? "Marked: needs revisiting — tap to clear the mark (topic stays ticked off)" : "Mark this finished topic as needing a revisit (it stays ticked off)";
+        var lbl = row ? row.querySelector("label") : null;
+        btn.setAttribute("aria-label", (marked ? "Clear revisit mark: " : "Mark for revisit: ") + (lbl ? lbl.textContent : ""));
+        refreshSubjectChip(s);
       });
     });
     document.title = s.name + " — U5 Mocks Revision";
@@ -687,7 +710,7 @@
     if (!chip) return;
     var p = subjectProgress(subject);
     var pct = p.total ? Math.round(p.done / p.total * 100) : 0;
-    chip.textContent = p.done + "/" + p.total + " topics · " + pct + "%";
+    chip.textContent = p.done + "/" + p.total + " topics · " + pct + "%" + (p.revisit ? " · ↺ " + p.revisit + " to revisit" : "");
   }
 
   /* ---------- Wire up (per page, guarded) ---------- */
