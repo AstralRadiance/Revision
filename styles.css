@@ -255,12 +255,15 @@ a.exam-row:hover{background:var(--hover)}
 .mini-exam span{font-size:13.5px;color:var(--muted);display:block}
 .topic-group h3{font-size:15px;color:var(--ink);margin:18px 0 6px}
 .topic-group:first-child h3{margin-top:4px}
-.topic-row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 10px;min-height:52px;border-bottom:1px solid var(--today-border);border-radius:10px;cursor:pointer}
+.topic-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;padding:12px 10px;min-height:52px;border-bottom:1px solid var(--today-border);border-radius:10px;cursor:pointer}
 .topic-row:hover{background:var(--hover)}
 .topic-row input[type=checkbox]{width:27px;height:27px;min-width:27px;margin:0;accent-color:var(--teal);cursor:pointer}
 .topic-row label{cursor:pointer;font-size:15.5px;line-height:1.4;padding:4px 0}
 .topic-row.done{background:var(--card2)}
 .topic-row.done label{color:var(--muted);text-decoration:line-through}
+.revisit-btn{display:none;font:inherit;font-size:12.5px;font-weight:700;padding:8px 13px;border-radius:99px;border:1.5px dashed var(--amber-d);background:transparent;color:var(--amber-d);cursor:pointer;white-space:nowrap}
+.topic-row.done .revisit-btn{display:inline-flex;align-items:center}
+.revisit-btn:hover{background:var(--amber);border-color:var(--amber);color:#16273a}
 .rag-btns{display:flex;gap:6px}
 .rag-btns button{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--rag-btn-bg);font-weight:800;font-size:13px;cursor:pointer;color:var(--muted)}
 .rag-btns button[data-rag=R][aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
@@ -294,6 +297,7 @@ footer .fineprint{color:var(--footer-fine)}
   .count-grid strong{font-size:21px}
   .topic-row{grid-template-columns:auto 1fr}
   .rag-btns{grid-column:2}
+  .revisit-btn{grid-column:2;justify-self:start}
 }
 @media print{
   /* Paper is printed light regardless of screen theme */
